@@ -1059,6 +1059,20 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("Confirmations"), "ask before delete stop process shell console history"],
   },
   {
+    id: "launch-on-login",
+    title: msg("Launch at Windows sign-in"),
+    to: "/settings/general",
+    searchTerms: ["startup autostart login windows"],
+    desktopOnly: true,
+  },
+  {
+    id: "close-to-tray",
+    title: msg("Close window to tray"),
+    to: "/settings/general",
+    searchTerms: ["tray background minimize close window"],
+    desktopOnly: true,
+  },
+  {
     id: "quit-confirmation",
     title: msg("Quit shortcut"),
     to: "/settings/general",
@@ -1125,6 +1139,12 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/about",
     primaryEnvironmentOnly: true,
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
+  },
+  {
+    id: "privacy-protection",
+    title: msg("Privacy protection"),
+    to: "/settings/about",
+    searchTerms: [msg("telemetry analytics diagnostics crash feedback activity privacy")],
   },
   {
     id: "privacy-policy",

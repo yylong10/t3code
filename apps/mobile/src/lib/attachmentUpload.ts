@@ -34,6 +34,7 @@ import {
   type DraftComposerImageAttachment,
 } from "./composerImages";
 import { imageMimeType } from "@t3tools/shared/image";
+import { embeddedRouteFor } from "../native/embeddedTailnetRoute";
 import { uuidv4 } from "./uuid";
 import {
   attachmentUploadError,
@@ -232,6 +233,7 @@ async function uploadFileBytes(
     fileUri === undefined
       ? new File(Paths.cache, `t3-upload-${uuidv4()}`)
       : new File(resolveOwnedComposerAttachmentFileUri(fileUri, Paths.document.uri) ?? fileUri);
+  let closeUpload: (() => Promise<void>) | undefined;
   try {
     if (fileUri === undefined && inlineDataUrl !== undefined) {
       file.create();
@@ -251,7 +253,10 @@ async function uploadFileBytes(
     armStallCheck();
     let result: Awaited<ReturnType<typeof file.upload>>;
     try {
-      result = await file.upload(url, {
+      const route = embeddedRouteFor(new URL(url));
+      const upload = route ? await (await route).preview(url) : undefined;
+      closeUpload = upload?.close;
+      result = await file.upload(upload?.url ?? url, {
         httpMethod: "POST",
         uploadType: UploadType.BINARY_CONTENT,
         headers: { "Content-Type": composerAttachmentWireMimeType(attachment) },
@@ -294,6 +299,7 @@ async function uploadFileBytes(
       throw new Error(detail);
     }
   } finally {
+    await closeUpload?.().catch(() => undefined);
     if (fileUri === undefined && file.exists) file.delete();
   }
 }

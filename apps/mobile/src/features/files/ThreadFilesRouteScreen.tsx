@@ -27,6 +27,7 @@ import { FILE_COMMENT_SECTION_TITLE } from "@t3tools/shared/reviewCommentFormat"
 import { videoMimeType } from "@t3tools/shared/video";
 import {
   filePreviewKind,
+  hostPreviewMimeTypeFromExtension,
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,
   mediaMimeTypeFromExtension,
@@ -754,7 +755,12 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   const assetPreviewPath =
     !metadataPending &&
     directoryPath === null &&
-    (isBrowserFile || isImageFile || isVideoFile || isAudioFile || isEpubFile)
+    (Platform.OS === "android" ||
+      isBrowserFile ||
+      isImageFile ||
+      isVideoFile ||
+      isAudioFile ||
+      isEpubFile)
       ? relativePath
       : null;
   const assetPreview = useWorkspaceFileAssetUrlState({
@@ -811,19 +817,22 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
     assetPreview.resource !== null &&
     "path" in assetPreview.resource &&
     typeof assetPreview.resource.path === "string" &&
-    (isImageFile || isVideoFile)
+    (Platform.OS === "android" || isImageFile || isVideoFile)
       ? {
           reference: mediaFileReference(assetPreview.resource.path, cwd),
           name: basename(relativePath),
           mimeType:
             mediaMimeTypeFromExtension(relativePath.slice(relativePath.lastIndexOf("."))) ??
+            hostPreviewMimeTypeFromExtension(relativePath.slice(relativePath.lastIndexOf("."))) ??
             "application/octet-stream",
           environmentId,
           ...(threadId === null ? {} : { threadId }),
           resource: assetPreview.resource,
         }
       : undefined;
-  const mediaActions = useMediaActions(mediaSource);
+  const mediaActions = useMediaActions(mediaSource, undefined, {
+    openInExternalViewer: Platform.OS === "android",
+  });
   const videoSource: MediaVideoPreviewSource | null =
     environmentId !== null &&
     relativePath !== null &&
@@ -1013,8 +1022,11 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
                   ? ("square.and.arrow.up" as const)
                   : action.id === "save-to-library"
                     ? ("tray.and.arrow.down" as const)
-                    : ("doc.on.doc" as const),
+                    : action.id === "open-external"
+                      ? ("arrow.up.left.and.arrow.down.right" as const)
+                      : ("doc.on.doc" as const),
               inline: false,
+              ...(action.disabled === undefined ? {} : { disabled: action.disabled }),
               onPress: action.run,
             }))
         : [
@@ -1187,7 +1199,6 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   }
 
   const headerSubtitle = fileHeaderSubtitle(projectName, relativePath);
-
   return withInspector(
     <View className="flex-1 bg-sheet">
       <FileHeader

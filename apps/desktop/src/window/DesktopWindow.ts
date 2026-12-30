@@ -1,3 +1,6 @@
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
+import { readClientSettings } from "../ipc/methods/clientSettings.ts";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -48,6 +51,7 @@ import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
+import { makeCloseToTrayHandler } from "./CloseToTray.ts";
 import { makeAltMenuTap } from "./AltMenuTap.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
@@ -113,6 +117,8 @@ type WindowTitleBarOptions = Pick<
 >;
 
 type DesktopWindowRuntimeServices =
+  | FileSystem.FileSystem
+  | Path.Path
   | DesktopEnvironment.DesktopEnvironment
   | DesktopState.DesktopState
   | DesktopAssets.DesktopAssets
@@ -1015,8 +1021,123 @@ export const make = Effect.gen(function* () {
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
-    window.on("close", () => {
+    let tray: Electron.Tray | null = null;
+    let sessionEnding = false;
+    let closingWithoutTray = false;
+    window.on("query-session-end", () => {
+      sessionEnding = true;
+    });
+    const restoreFromTray = () => {
+      if (window.isDestroyed()) return;
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+    };
+    const ensureTray = () => {
+      if (tray === null) {
+        const icon = Option.getOrElse(iconPaths.ico, () =>
+          Option.getOrElse(iconPaths.png, () => ""),
+        );
+        if (!icon) throw new Error("Tray icon is unavailable");
+        const nextTray = new Electron.Tray(icon);
+        try {
+          nextTray.setToolTip(environment.displayName);
+          nextTray.on("click", restoreFromTray);
+          nextTray.on("double-click", restoreFromTray);
+          nextTray.on("right-click", () => {
+            runFork(
+              Effect.gen(function* () {
+                const settings = yield* readClientSettings();
+                if (window.isDestroyed() || tray !== nextTray) return;
+                const values = settings ?? DEFAULT_CLIENT_SETTINGS;
+                nextTray.popUpContextMenu(
+                  Electron.Menu.buildFromTemplate([
+                    { label: m(msg("Open T3 Code")), click: restoreFromTray },
+                    {
+                      label: m(msg("Open Settings")),
+                      click: () => {
+                        restoreFromTray();
+                        window.webContents.send(MENU_ACTION_CHANNEL, "open-settings");
+                      },
+                    },
+                    { type: "separator" },
+                    {
+                      label: m(msg("Launch at Windows sign-in")),
+                      type: "checkbox",
+                      checked: values.launchOnLogin,
+                      click: () =>
+                        window.webContents.send(MENU_ACTION_CHANNEL, "toggle-launch-on-login"),
+                    },
+                    {
+                      label: m(msg("Close window to tray")),
+                      type: "checkbox",
+                      checked: values.closeToTray,
+                      click: () =>
+                        window.webContents.send(MENU_ACTION_CHANNEL, "toggle-close-to-tray"),
+                    },
+                    { type: "separator" },
+                    {
+                      label: m(msg("Quit completely")),
+                      click: () => {
+                        void runPromise(electronApp.quit);
+                      },
+                    },
+                  ]),
+                );
+              }).pipe(Effect.catch((cause) => logWindowWarning("tray menu failed", { cause }))),
+            );
+          });
+          tray = nextTray;
+        } catch (error) {
+          nextTray.destroy();
+          throw error;
+        }
+      }
+    };
+    const trayClose =
+      environment.platform === "win32"
+        ? makeCloseToTrayHandler({
+            enabled: async () => {
+              const settings = await runPromise(clientSettings.get);
+              return Option.getOrElse(settings, () => DEFAULT_CLIENT_SETTINGS).closeToTray;
+            },
+            isQuitting: () =>
+              sessionEnding || Effect.runSyncWith(context)(Ref.get(desktopState.quitting)),
+            isDestroyed: () => window.isDestroyed(),
+            hideWithTray: () => {
+              ensureTray();
+              window.hide();
+            },
+            close: () => {
+              if (!window.isDestroyed()) {
+                closingWithoutTray = true;
+                try {
+                  window.close();
+                } finally {
+                  closingWithoutTray = false;
+                }
+              }
+            },
+            reportError: (cause) => {
+              runFork(logWindowWarning("close to tray failed", { cause }));
+            },
+          })
+        : null;
+    if (environment.platform === "win32") {
+      yield* Effect.try({
+        try: ensureTray,
+        catch: (cause) => String(cause),
+      }).pipe(
+        Effect.catch((cause) => logWindowWarning("could not create the tray icon", { cause })),
+      );
+    }
+    window.on("close", (event) => {
       runFork(flushBoundsPersist);
+      if (trayClose && !closingWithoutTray) void trayClose(event);
+    });
+    window.once("closed", () => {
+      tray?.destroy();
+      tray = null;
     });
 
     if (environment.platform === "darwin") {

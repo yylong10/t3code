@@ -26,7 +26,6 @@ export type {
   ResolvedFilePreviewSource,
 } from "./FilePreviewModal.types";
 import { PdfPreview } from "../PdfPreview";
-import { SheetHeader } from "./SheetHeader";
 import { AppText as Text } from "./AppText";
 
 function PdfDocumentPreview(props: {
@@ -47,8 +46,6 @@ function PdfDocumentPreview(props: {
     remote?.environmentId ?? null,
     remote?.resource ?? null,
   );
-  const save = media.actions.find((action) => action.id === "save");
-  const addToChat = media.actions.find((action) => action.id === "add-to-chat");
   return (
     <Modal
       animationType="slide"
@@ -60,34 +57,14 @@ function PdfDocumentPreview(props: {
         className="flex-1 bg-card"
         style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
       >
-        <SheetHeader
-          presentation="inline"
-          title={props.source.name ?? gt`PDF`}
-          onClose={props.onRequestClose}
-          actions={[
-            ...(addToChat
-              ? [
-                  {
-                    accessibilityLabel: addToChat.title,
-                    icon: "plus.bubble" as const,
-                    disabled: addToChat.disabled,
-                    onPress: addToChat.run,
-                  },
-                ]
-              : []),
-            ...(save
-              ? [
-                  {
-                    accessibilityLabel: gt`Save or share`,
-                    icon: "square.and.arrow.up" as const,
-                    disabled: save.disabled,
-                    loading: media.sharing,
-                    onPress: () => void save.run(),
-                  },
-                ]
-              : []),
-          ]}
-        />
+        <View className="bg-black">
+          <MediaPreviewHeader
+            title={props.source.name ?? gt`PDF`}
+            media={media}
+            closeAccessibilityLabel={gt`Close`}
+            onClose={props.onRequestClose}
+          />
+        </View>
         <PdfPreview
           uri={props.source.uri}
           {...(remote
@@ -228,21 +205,11 @@ function AndroidFilePreview(props: FilePreviewViewerProps) {
   const selected = source.images[source.selectedIndex]!;
   const images = source.images.filter((image) => !image.failed);
   const gallery = { ...source, images, selectedIndex: images.indexOf(selected) };
-  if (selected.actionsSource)
-    return (
-      <ImagePreview
-        source={gallery}
-        onRequestClose={props.onRequestClose}
-        onAttachFile={props.onAttachFile}
-      />
-    );
   return (
-    <ImageViewing
-      {...imageViewingProps(gallery)}
-      visible
+    <ImagePreview
+      source={gallery}
       onRequestClose={props.onRequestClose}
-      swipeToCloseEnabled={false}
-      doubleTapToZoomEnabled
+      onAttachFile={props.onAttachFile}
     />
   );
 }

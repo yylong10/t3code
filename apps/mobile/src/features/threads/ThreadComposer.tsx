@@ -1079,11 +1079,15 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     placeholderHint={editorPlaceholderHint}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
-                    onSubmit={(alternate) =>
+                    onSubmit={(alternate, queue) =>
                       void handleSend(
-                        alternate && sendPresentation.alternate !== null
-                          ? sendPresentation.alternate
-                          : undefined,
+                        queue
+                          ? props.activeThreadBusy && !draftRunsLocally
+                            ? "queue"
+                            : undefined
+                          : alternate && sendPresentation.alternate !== null
+                            ? sendPresentation.alternate
+                            : undefined,
                       )
                     }
                     submitTitle={sendPresentation.label}

@@ -28,7 +28,7 @@ import {
 
 export type ComposerTriggerKind = "path" | "pull-request" | "slash-command" | "skill";
 export type ComposerSlashCommand = "model" | "side" | "btw" | "clear";
-export type ComposerSubmissionIntent = "foreground" | "background" | "next" | "alternate";
+export type ComposerSubmissionIntent = "foreground" | "background" | "next" | "alternate" | "queue";
 
 export interface ComposerTrigger {
   kind: ComposerTriggerKind;
@@ -84,6 +84,7 @@ export function composerSubmissionIntentForKey(input: {
   const isSoftwareKeyboardEnter = input.isSoftwareKeyboardOpen || event.code === "";
   if (isSoftwareKeyboardEnter && event.key === "Enter" && !event.metaKey && !event.ctrlKey)
     return null;
+  const context = typeof input.context === "function" ? input.context() : input.context;
   const command = resolveShortcutCommand(event, input.keybindings, {
     ...(input.platform === undefined ? {} : { platform: input.platform }),
     ...(event.key === "Enter"
@@ -96,7 +97,7 @@ export function composerSubmissionIntentForKey(input: {
             candidate === "composer.sendAndNextThread",
         }),
     readContext: () => ({
-      ...(typeof input.context === "function" ? input.context() : input.context),
+      ...context,
       composerFocus: true,
       editableFocus: true,
       draftThreadRoute: input.isDraftThread,
@@ -104,6 +105,22 @@ export function composerSubmissionIntentForKey(input: {
       composerRequiresModifier: composerRequiresModifier(input.sendShortcut, input.prompt ?? ""),
     }),
   });
+  const platform = input.platform ?? (typeof navigator === "undefined" ? "" : navigator.platform);
+  if (
+    /^Win/i.test(platform) &&
+    event.key === "Enter" &&
+    event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    !event.metaKey &&
+    (context.composerEmpty === false || Boolean(input.prompt?.trim())) &&
+    (command === null ||
+      command === "composer.sendAlternate" ||
+      command === "composer.sendBackground" ||
+      command === "composer.sendAndNextThread")
+  ) {
+    return input.isRunning && !input.isDraftThread ? "queue" : "foreground";
+  }
   if (command === "composer.sendAlternate" && input.isRunning) return "alternate";
   if (command === "composer.sendBackground" && input.isDraftThread) return "background";
   if (command === "composer.sendAndNewThread" && !input.isDraftThread) return "background";

@@ -335,6 +335,7 @@ import { resolveThreadFeedFixedItemSize } from "./thread-feed-item-size";
 import { htmlRenderFrameHeight } from "@t3tools/shared/htmlRender";
 import { htmlRenderRowHeight, ThreadHtmlRender } from "./HtmlRenderWebView";
 import { ThreadMcpApp } from "./McpAppWebView";
+import { useEmbeddedAttachmentImage } from "../../lib/embeddedAttachmentImage";
 import { assetEnvironment, useAssetUrl, useRefreshAssetUrl } from "../../state/assets";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import {
@@ -764,7 +765,8 @@ function MessageAttachmentImage(props: {
   const previewSource = remoteAttachmentImageSource(props.environmentId, props.attachmentId, props);
   const { resource } = previewSource;
   const sourceIdentifier = filePreviewSourceIdentifier(previewSource);
-  const uri = useAssetUrl(props.environmentId, resource);
+  const remoteUri = useAssetUrl(props.environmentId, resource);
+  const { uri, failed } = useEmbeddedAttachmentImage(remoteUri, props.name, props.mimeType);
   const refreshAssetUrl = useRefreshAssetUrl(props.environmentId, resource);
   const retriedImage = useRef(false);
   const { handoff } = props;
@@ -787,7 +789,11 @@ function MessageAttachmentImage(props: {
               : undefined
         }
       >
-        <AppActivityIndicator />
+        {failed ? (
+          <Text className="text-xs text-muted-foreground">{gt`Image unavailable`}</Text>
+        ) : (
+          <AppActivityIndicator />
+        )}
       </View>
     );
   }
@@ -5348,7 +5354,7 @@ function ThreadFeedLoadEarlierControl(props: ThreadFeedHistoryControls) {
       ) : null}
       {props.error !== null ? (
         <Text className="text-center text-xs" style={{ color: mutedColor }}>
-          {props.error}
+          {gt`Could not load earlier activity. Try again.`}
         </Text>
       ) : null}
     </View>

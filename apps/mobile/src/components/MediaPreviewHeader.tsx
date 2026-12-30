@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { useGT } from "gt-react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import type { useMediaActions } from "../state/mediaActions";
 import { SymbolView } from "./ui/AppSymbol";
@@ -13,13 +14,18 @@ export function MediaPreviewHeader(props: {
   readonly closeAccessibilityLabel: string;
   readonly onClose: () => void;
 }) {
+  const gt = useGT();
   return (
     <>
       <View className="min-h-14 flex-row items-center gap-3 pl-4 pr-2">
         <AppText className="flex-1 font-t3-medium text-base text-white" numberOfLines={2}>
           {props.title}
         </AppText>
-        <MediaActionsMenu media={props.media} inModal />
+        <MediaActionsMenu
+          media={props.media}
+          inModal
+          accessibilityLabel={Platform.OS === "android" ? gt`File actions` : undefined}
+        />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={props.closeAccessibilityLabel}

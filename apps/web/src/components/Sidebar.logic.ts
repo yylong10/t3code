@@ -1058,9 +1058,16 @@ export function resolveScopedNewThreadProjectRef<
     readonly id: string;
     readonly memberProjectRefs: readonly TRef[];
   }[];
+  projectGroups?: readonly {
+    readonly environmentId: string;
+    readonly id: string;
+    readonly memberProjectRefs: readonly TRef[];
+  }[];
   viewed: { readonly environmentId: string; readonly projectId: string } | null | undefined;
 }): TRef | null {
-  const [group, ...otherGroups] = input.scopedProjectGroups;
+  const groups =
+    input.scopedProjectGroups.length > 0 ? input.scopedProjectGroups : (input.projectGroups ?? []);
+  const [group, ...otherGroups] = groups;
   if (input.shiftKey || !group || otherGroups.length > 0) return null;
   const memberAt = (environmentId: string, projectId: string) =>
     group.memberProjectRefs.find(

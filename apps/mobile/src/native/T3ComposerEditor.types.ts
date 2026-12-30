@@ -94,5 +94,5 @@ export interface ComposerEditorProps {
   readonly submitTitle?: string;
   readonly alternateSubmitTitle?: string;
   /** Command chords (Ctrl on Android) reverse the configured follow-up behavior. */
-  readonly onSubmit?: (alternate: boolean) => void;
+  readonly onSubmit?: (alternate: boolean, queue?: boolean) => void;
 }

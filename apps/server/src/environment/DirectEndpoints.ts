@@ -41,6 +41,7 @@ const TAILSCALE_ENDPOINT_TIMEOUT = Duration.seconds(3);
 export class DirectEndpoints extends Context.Service<
   DirectEndpoints,
   {
+    readonly setEmbeddedEndpoint?: (url: URL | undefined) => Effect.Effect<void>;
     readonly resolveAvailable: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
     readonly resolve: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
   }
@@ -176,6 +177,9 @@ export const make = Effect.gen(function* () {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const httpClient = yield* HttpClient.HttpClient;
   const platform = yield* HostProcess.Platform;
+  const useEmbedded =
+    platform === "win32" &&
+    Boolean((yield* HostProcess.Environment).T3CODE_EMBEDDED_TAILSCALE_EXE?.trim());
   const fileSystem = yield* FileSystem.FileSystem;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
   // Only the service default listens on every interface without being asked,
@@ -187,6 +191,7 @@ export const make = Effect.gen(function* () {
   yield* Effect.forkDetach(onCloudVm);
 
   const servedEndpoint = yield* Ref.make<Option.Option<string>>(Option.none());
+  const embeddedEndpoint = yield* Ref.make<URL | undefined>(undefined);
   let boundCaptureSeq = 0;
   let latestBoundCapture: {
     readonly seq: number;
@@ -210,7 +215,8 @@ export const make = Effect.gen(function* () {
       onCloudVm: isCloudVm,
       ...(isolatedBridges === undefined ? {} : { isolatedBridges }),
     });
-    const servedUrl = yield* Ref.get(servedEndpoint);
+    const embeddedUrl = yield* Ref.get(embeddedEndpoint);
+    const servedUrl = embeddedUrl ? Option.some(embeddedUrl.href) : yield* Ref.get(servedEndpoint);
     // Order by interface capture time so a slower bridge check cannot regress a newer sample.
     const endpoints =
       latestBoundCapture !== null && captureSeq < latestBoundCapture.seq
@@ -223,7 +229,7 @@ export const make = Effect.gen(function* () {
 
   const resolve = Effect.gen(function* () {
     // Serve setup can fail without stopping startup; advertise only after it answers as this server.
-    if (config.tailscaleServeEnabled) {
+    if (config.tailscaleServeEnabled && !useEmbedded) {
       const servedUrl = yield* readTailscaleStatus.pipe(
         Effect.map((status) => status.magicDnsName),
         Effect.flatMap((magicDnsName) => {
@@ -248,6 +254,9 @@ export const make = Effect.gen(function* () {
   });
 
   return DirectEndpoints.of({
+    setEmbeddedEndpoint: Effect.fn("DirectEndpoints.setEmbeddedEndpoint")((url) =>
+      Ref.set(embeddedEndpoint, url),
+    ),
     resolveAvailable,
     resolve: Effect.fn("DirectEndpoints.resolve")(function () {
       return resolve;

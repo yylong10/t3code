@@ -60,6 +60,14 @@ const CLOUD_ONLY_LINK_PATH =
  */
 export const FILE_PATH_LINK_PARAM = ":path(.+)";
 
+/** Desktop and the CLI publish a short pairing link. Open the form without auto-connecting. */
+export function resolvePairingLinkPath(path: string): string {
+  const [pathname, query] = path.split("?", 2);
+  if (pathname?.replace(/^\/+|\/+$/g, "") !== "pair") return path;
+  const pairingUrl = new URLSearchParams(query).get("pairingUrl");
+  return pairingUrl ? `connections/new?${new URLSearchParams({ pairingUrl })}` : "connections/new";
+}
+
 /** Keep the published draft URLs while using the root thread screen. */
 export function restoreDraftLinkState(
   state: PartialState<NavigationState> | undefined,

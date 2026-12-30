@@ -33,7 +33,13 @@ import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "..
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { cn, isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { useClientSettings, useEnvironmentIdentificationMode } from "../hooks/useSettings";
+import {
+  ensureClientSettingsHydrated,
+  getClientSettings,
+  updateClientSettings,
+  useClientSettings,
+  useEnvironmentIdentificationMode,
+} from "../hooks/useSettings";
 import {
   PanelAnimationSuppressionProvider,
   usePanelAnimationSettings,
@@ -307,6 +313,16 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
     registerNavigationHistoryCommands(router),
     registerWorkspaceFocusCommands(router),
     registerPullRequestsEscapeCommand(router),
+    registerMenuAction("toggle-launch-on-login", () => {
+      void ensureClientSettingsHydrated()
+        .then(() => updateClientSettings({ launchOnLogin: !getClientSettings().launchOnLogin }))
+        .catch((error) => console.error("Could not update startup setting", error));
+    }),
+    registerMenuAction("toggle-close-to-tray", () => {
+      void ensureClientSettingsHydrated()
+        .then(() => updateClientSettings({ closeToTray: !getClientSettings().closeToTray }))
+        .catch((error) => console.error("Could not update tray setting", error));
+    }),
     registerMenuAction("open-settings", () => {
       if (!/^\/settings(\/|$)/.test(router.state.location.pathname))
         void router.navigate({ to: "/settings" });

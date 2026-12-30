@@ -240,5 +240,10 @@
   "4188ef53a7b02ef1": "Images",
   "c38ec1ad5100c82e": "Mise à jour manuelle requise",
   "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
-  "9836bb67559ddebc": "Voir les téléchargements"
+  "9836bb67559ddebc": "Voir les téléchargements",
+  "5cdf57f3804bcdc6": "Ouvrir T3 Code",
+  "083c10d521789185": "Quitter complètement",
+  "82d9625338708d43": "Open Settings",
+  "ca9a770401bf3853": "Launch at Windows sign-in",
+  "901fe4a2c74d9147": "Close window to tray"
 }

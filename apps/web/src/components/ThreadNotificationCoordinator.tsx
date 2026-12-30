@@ -272,8 +272,6 @@ export function startThreadNotifications(
         // trackNotification closes the thread's previous one instead.
         tag: windows ? `${tag}-${(notificationSequence += 1)}` : tag,
         silent: true,
-        // Windows drops clicks after a toast moves into Notification Center.
-        requireInteraction: kind === "completion" && windows,
       });
       trackNotification(environmentId, thread, notification);
       notification.addEventListener("click", () => {

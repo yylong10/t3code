@@ -314,7 +314,7 @@ export function composerCommandKeyHandler(input: {
         resolveComposerDispatchMode({
           running: phase === "running" || phase === "connecting",
           alternateModifier: submissionIntent === "alternate",
-          activeTurnDefault: followUpBehavior,
+          activeTurnDefault: submissionIntent === "queue" ? "queue" : followUpBehavior,
           canSteer,
         }),
         submissionIntent,

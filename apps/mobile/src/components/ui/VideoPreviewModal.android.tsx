@@ -1,7 +1,7 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { videoMimeType } from "@t3tools/shared/video";
 import { T, useGT, useMessages } from "gt-react-native";
-import { Modal, Pressable, View } from "react-native";
+import { Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "./AppActivityIndicator";
@@ -120,7 +120,6 @@ function OpenVideoPreviewModal(props: {
   const mediaActions = useMediaActions(playback.actionsSource, props.onRequestClose, {
     onAttachFile: props.onAttachFile,
   });
-  const saveToLibrary = mediaActions.actions.find(({ id }) => id === "save-to-library");
 
   return (
     <Modal
@@ -166,29 +165,6 @@ function OpenVideoPreviewModal(props: {
             {playback.error}
           </AppText>
         ) : null}
-        {saveToLibrary ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={saveToLibrary.title}
-            disabled={playback.uri === null || saveToLibrary.disabled}
-            onPress={saveToLibrary.run}
-            className="mx-4 my-3 min-h-12 items-center justify-center rounded-xl bg-white/15 px-4"
-          >
-            <AppText className="font-t3-medium text-base text-white">{saveToLibrary.title}</AppText>
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={gt`Save or share video`}
-            disabled={playback.uri === null || mediaActions.sharing}
-            onPress={mediaActions.share}
-            className="mx-4 my-3 min-h-12 items-center justify-center rounded-xl bg-white/15 px-4"
-          >
-            <AppText className="font-t3-medium text-base text-white">
-              {mediaActions.sharing ? gt`Opening share sheet...` : gt`Save or share video`}
-            </AppText>
-          </Pressable>
-        )}
       </View>
     </Modal>
   );

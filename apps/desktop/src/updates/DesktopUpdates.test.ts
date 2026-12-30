@@ -1,3 +1,4 @@
+import { vi } from "vite-plus/test";
 import { assert, describe, it } from "@effect/vitest";
 import { DESKTOP_UPDATE_RESTART_MARKER_FILE, DesktopUpdateStateSchema } from "@t3tools/contracts";
 import * as Deferred from "effect/Deferred";
@@ -869,3 +870,9 @@ describe("DesktopUpdates under a managed policy", () => {
     ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
   });
 });
+
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Exercise upstream feature behavior with the fork policy enabled only in this test module.
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

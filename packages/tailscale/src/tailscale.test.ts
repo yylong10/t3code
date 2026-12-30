@@ -24,6 +24,24 @@ import {
   TailscaleCommandExitError,
 } from "./tailscale.ts";
 
+import { parseEmbeddedTailscaleEndpoint } from "./embeddedTailscale.ts";
+
+it("advertises only the embedded node's bare private HTTPS origin", () => {
+  assert.equal(
+    parseEmbeddedTailscaleEndpoint("https://t3.example.ts.net.\r")?.origin,
+    "https://t3.example.ts.net",
+  );
+  for (const line of [
+    "http://t3.example.ts.net",
+    "https://t3.example.ts.net:8443",
+    "https://t3.example.ts.net/?token=secret",
+    "https://login.tailscale.com/a/example",
+    "https://t3.example.ts.net@other.example",
+  ]) {
+    assert.isUndefined(parseEmbeddedTailscaleEndpoint(line));
+  }
+});
+
 const encoder = new TextEncoder();
 
 function assertCarriesNoSecret(error: object, secret: string): void {

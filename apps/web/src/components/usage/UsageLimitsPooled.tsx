@@ -857,8 +857,19 @@ export function UsageLimitsPooled({
         <section key={source.key} className="space-y-3 rounded-xl border p-4">
           <h2 className="text-sm font-medium">{source.label}</h2>
           {source.quotaAccounts?.map((account) => (
-            <div key={account.id} className="space-y-1">
-              <h3 className="text-sm font-medium">{account.label}</h3>
+            <div key={account.id} className="space-y-1 border-t pt-2 first:border-t-0">
+              {account.windows.length === 0 && account.label.lastIndexOf(" · ") > 0 ? (
+                <dl className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-muted-foreground">
+                    {account.label.slice(0, account.label.lastIndexOf(" · "))}
+                  </dt>
+                  <dd className="font-medium tabular-nums">
+                    {account.label.slice(account.label.lastIndexOf(" · ") + 3)}
+                  </dd>
+                </dl>
+              ) : (
+                <h3 className="text-sm font-medium">{account.label}</h3>
+              )}
               {account.windows.map((window) => {
                 const remaining = remainingPercent(window);
                 const reset = formatResetsIn(window, now, m);

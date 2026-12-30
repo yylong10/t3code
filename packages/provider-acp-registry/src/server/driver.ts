@@ -73,6 +73,8 @@ import {
   withAcpRegistryLearnedModelOptions,
 } from "./learnedModelOptions.ts";
 
+import { dshUsage } from "./dshUsage.ts";
+
 const DRIVER_KIND = ProviderDriverKind.make("acpRegistry");
 const decodeSettings = Schema.decodeSync(AcpRegistrySettings);
 // Cache only successful authenticated probes so sign-in changes remain visible.
@@ -631,8 +633,13 @@ export type AcpRegistryDriverEnv =
   | Digest.Digest
   | ProviderHost.ProviderHost;
 
-export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryDriverEnv> = {
+export const AcpRegistryDriver: ProviderDriver<
+  AcpRegistrySettings,
+  AcpRegistryDriverEnv,
+  FileSystem.FileSystem | Path.Path
+> = {
   driverKind: DRIVER_KIND,
+  usage: dshUsage,
   metadata: {
     displayName: "ACP Registry",
     snapshotOmitsDisplayName: true,

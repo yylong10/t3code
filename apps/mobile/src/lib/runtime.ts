@@ -8,6 +8,8 @@ import * as Dpop from "../features/cloud/dpop";
 import * as ManagedRelayLayer from "../features/cloud/managedRelayLayer";
 import { resolveCloudPublicConfig } from "../features/cloud/publicConfig";
 import * as Tracing from "../features/observability/tracing";
+import { fetchThroughEmbeddedRoute } from "../native/embeddedTailnetRoute";
+import { withEmbeddedWebSocket } from "../native/embeddedWebSocket";
 import * as NativeWebSocket from "../native/nativeWebSocket";
 import * as Persistence from "../persistence/layer";
 import { disposeOnFoundationReplace, type FoundationHotModule } from "./foundation-fast-refresh";
@@ -19,7 +21,7 @@ function configuredRelayUrl(): string {
   return resolveCloudPublicConfig().relay.url ?? "http://relay.invalid";
 }
 
-const layerHttpClient = layerRemoteHttpClient(fetch);
+const layerHttpClient = layerRemoteHttpClient(fetchThroughEmbeddedRoute);
 
 type RuntimeLayerSource =
   | ReturnType<typeof ManagedRelayLayer.layer>
@@ -31,7 +33,7 @@ type RuntimeLayerSource =
 
 const layerRuntime = Layer.merge(
   ManagedRelayLayer.layer(configuredRelayUrl()),
-  NativeWebSocket.layer,
+  withEmbeddedWebSocket(NativeWebSocket.layer),
 ).pipe(
   Layer.provideMerge(Dpop.layer),
   Layer.provideMerge(layerHttpClient),

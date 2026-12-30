@@ -1,3 +1,4 @@
+import { giteeDefinition } from "./gitee.ts";
 import * as AzureDevOps from "@t3tools/source-control-azure-devops/shared/definition";
 import * as Bitbucket from "@t3tools/source-control-bitbucket/shared/definition";
 import { makeSourceControlDefinitionRegistry } from "@t3tools/source-control-core/shared/definition";
@@ -7,6 +8,8 @@ import * as GitCafe from "@t3tools/source-control-gitcafe/shared/definition";
 import * as GitHub from "@t3tools/source-control-github/shared/definition";
 import * as GitLab from "@t3tools/source-control-gitlab/shared/definition";
 import * as TanStackSource from "@t3tools/source-control-tanstack-source/shared/definition";
+
+export { giteeSettings } from "./gitee.ts";
 
 export { canonicalizePullRequestUrl as canonicalizeGitCafePullRequestUrl } from "@t3tools/source-control-gitcafe/shared/definition";
 
@@ -22,6 +25,7 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
     CursorOrigin.definition,
     GitLab.definition,
     GitCafe.definition,
+    giteeDefinition,
     TanStackSource.definition,
     Forgejo.definition,
     Bitbucket.definition,
@@ -29,6 +33,7 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
   ],
   {
     claimChangeRequestUrlsFirst: [
+      giteeDefinition.kind,
       GitCafe.definition.kind,
       TanStackSource.definition.kind,
       CursorOrigin.definition.kind,
@@ -36,6 +41,7 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
       GitLab.definition.kind,
     ],
     recognizeRemotesIn: [
+      giteeDefinition.kind,
       GitCafe.definition.kind,
       TanStackSource.definition.kind,
       CursorOrigin.definition.kind,

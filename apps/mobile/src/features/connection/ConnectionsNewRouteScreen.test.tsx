@@ -167,3 +167,11 @@ it("splits a pasted pairing link and preserves the code during address edits", (
     act(() => root.unmount());
   }
 });
+
+// native Tailscale is unavailable in the React DOM test runner
+vi.mock("../../native/embeddedTailnet", () => ({ isEmbeddedTailnetAvailable: () => false }));
+// SecureStore is provided by the Android runtime
+vi.mock("../../native/embeddedTailnetRoute", () => ({
+  selectedEmbeddedRouteHost: () => null,
+  fetchThroughEmbeddedRoute: (...args: Parameters<typeof fetch>) => fetch(...args),
+}));

@@ -1,3 +1,6 @@
+import * as voiceInput from "../speech/voiceInputSession";
+import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
+import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import appCss from "../index.css?inline";
 import {
   createMemoryHistory,
@@ -66,6 +69,7 @@ vi.mock(import("../state/olderSettledShelf"), async (original) => {
   const actual = await original();
   return { ...actual, useOlderSettledShelf: vi.fn(actual.useOlderSettledShelf) };
 });
+vi.mock("../speech/voiceInputSession", { spy: true });
 vi.mock("../state/assets", { spy: true });
 vi.mock("../state/entities", { spy: true });
 vi.mock("../state/environments", { spy: true });
@@ -113,8 +117,11 @@ function project(id: string): Project {
 
 describe("sidebar header new thread", () => {
   it.each([
-    { mode: "normal", count: 2, shift: false, picker: true },
-    { mode: "boring", count: 1, shift: false, picker: false },
+    { mode: "normal", count: 2, shift: false, picker: true, filter: null },
+    { mode: "normal", count: 2, shift: false, picker: false, filter: "idle" },
+    { mode: "boring", count: 2, shift: false, picker: false, filter: "idle" },
+    { mode: "boring", count: 2, shift: true, picker: false, filter: "idle" },
+    { mode: "boring", count: 1, shift: false, picker: false, filter: null },
   ] as const)("$mode sidebar, $count projects, shift=$shift: picker=$picker", async (scenario) => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
@@ -124,6 +131,17 @@ describe("sidebar header new thread", () => {
       boringSidebarEnabled: scenario.mode === "boring",
     });
     const projects = [project("active"), project("idle")].slice(0, scenario.count);
+    const previousScopes = useUiStateStore.getState().sidebarProjectScopeKeys;
+    stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopes));
+    const groups = buildSidebarProjectSnapshots({
+      projects,
+      groupScratchProjects: true,
+      settings: selectProjectGroupingSettings(getClientSettings()),
+      primaryEnvironmentId: null,
+      resolveEnvironmentLabel: () => null,
+    });
+    const selected = groups.find((group) => group.id === scenario.filter);
+    useUiStateStore.getState().setSidebarProjectScopeKeys(selected ? [selected.projectKey] : []);
     const currentProjectRef = {
       environmentId: projects[0]!.environmentId,
       projectId: projects[0]!.id,
@@ -155,9 +173,76 @@ describe("sidebar header new thread", () => {
       expect(startThread).not.toHaveBeenCalled();
     } else {
       expect(openCommandPalette).not.toHaveBeenCalled();
-      expect(startThread).toHaveBeenCalledExactlyOnceWith(currentProjectRef);
+      expect(startThread).toHaveBeenCalledExactlyOnceWith(
+        scenario.filter !== null && !scenario.shift
+          ? {
+              environmentId: projects[0]!.environmentId,
+              projectId: ProjectId.make(scenario.filter),
+            }
+          : currentProjectRef,
+      );
     }
   });
+});
+
+describe("sidebar project selection", () => {
+  it.each([
+    { prompt: "", recording: false },
+    { prompt: "Keep my draft text", recording: false },
+    { prompt: "", recording: true },
+  ])(
+    "only follows the filter for an idle empty draft ($prompt, recording=$recording)",
+    async ({ prompt, recording }) => {
+      using _voice = vi.spyOn(voiceInput, "hasActiveVoiceInput").mockReturnValue(recording);
+      using stack = new DisposableStack();
+      const previousSettings = getClientSettings();
+      const initial = useComposerDraftStore.getState();
+      const previousScopes = useUiStateStore.getState().sidebarProjectScopeKeys;
+      stack.defer(() => __setClientSettingsForTests(previousSettings));
+      stack.defer(() => useComposerDraftStore.setState(initial, true));
+      stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopes));
+      stack.defer(() => vi.mocked(useThreadRouteTarget).mockReset());
+      __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
+      useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+      const active = project("active");
+      const idle = project("idle");
+      vi.mocked(useProjects).mockReturnValue([active, idle]);
+      const draftId = DraftId.make("scope-follow-draft");
+      initial.setProjectDraftThreadId(scopeProjectRef(active.environmentId, active.id), draftId, {
+        threadId: ThreadId.make("scope-follow-thread"),
+        createdAt: "2026-01-02T00:00:00.000Z",
+      });
+      if (prompt) useComposerDraftStore.getState().setPrompt(draftId, prompt);
+      vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "draft", draftId });
+      const startThread = vi.fn().mockResolvedValue(null);
+      vi.mocked(useHandleNewThread).mockReturnValue({
+        activeDraftThread: useComposerDraftStore.getState().getDraftSession(draftId) ?? null,
+        activeThread: null,
+        defaultProjectRef: scopeProjectRef(active.environmentId, active.id),
+        defaultProjectFallbackReady: true,
+        handleNewThread: startThread,
+        routeDraftId: draftId,
+        routeThreadRef: null,
+      });
+      await using screen = await render(
+        <SidebarProvider>
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </SidebarProvider>,
+      );
+      await userEvent.click(screen.getByRole("combobox", { name: "Projects", exact: true }));
+      await userEvent.click(page.getByRole("option", { name: "idle", exact: true }));
+      if (prompt || recording) {
+        expect(startThread).not.toHaveBeenCalled();
+        expect(useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt ?? "").toBe(
+          prompt,
+        );
+      } else {
+        expect(startThread).toHaveBeenCalledExactlyOnceWith(
+          scopeProjectRef(idle.environmentId, idle.id),
+        );
+      }
+    },
+  );
 });
 
 // regression: #38623 unsent drafts are listed above threads but mod+1..9 skipped them

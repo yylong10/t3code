@@ -46,6 +46,11 @@ export const PROVIDER_PRESENTATION = {
     color: "#4d9f8a",
     driverKind: ProviderDriverKind.make("pi"),
   },
+  dsh: {
+    label: ["DeepSeek", "(DSH)"].join(" "),
+    color: "#536cf0",
+    driverKind: ProviderDriverKind.make("acpRegistry"),
+  },
   muse: {
     label: "Muse Code",
     color: "#0866ff",

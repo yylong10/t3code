@@ -8,6 +8,10 @@ import { msg, useGT } from "gt-react-native";
 import * as Dialog from "./Dialog";
 import { useContext, useEffect, useEffectEvent, useState, type ComponentType } from "react";
 
+import {
+  isEmbeddedAttachmentImage,
+  loadEmbeddedAttachmentImage,
+} from "../../lib/embeddedAttachmentImage";
 import { loadLocalAttachmentPreview } from "../../lib/localAttachmentPreview";
 import {
   downloadAndShareAttachment,
@@ -96,6 +100,16 @@ async function resolvePreviewUri(
         fallbackMessage: remotePreviewFailureMessage(error),
       });
     });
+  if (item.kind === "image" && isEmbeddedAttachmentImage(url)) {
+    const file = await loadEmbeddedAttachmentImage(
+      url,
+      filePreviewName(item),
+      item.mimeType ?? "application/octet-stream",
+      signal,
+    );
+    if (!file && !signal.aborted) throw new Error("Could not download the attachment.");
+    return file;
+  }
   return { uri: url + (item.srcFragment ?? "") };
 }
 

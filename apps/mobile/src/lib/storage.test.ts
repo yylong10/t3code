@@ -75,6 +75,7 @@ vi.mock("expo", () => ({
 
 vi.mock("expo-secure-store", () => ({
   deleteItemAsync: mocks.deleteItemAsync,
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
   getItemAsync: mocks.getItemAsync,
   setItemAsync: mocks.setItemAsync,
 }));

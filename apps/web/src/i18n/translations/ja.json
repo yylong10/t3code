@@ -13008,9 +13008,15 @@
   "3e42814d5a07cf27": "リンク",
   "2fa87a620c5db1e0": "プルリクエストをリンク",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " が ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " へのマージを希望しています"
   ],
   "0c29d9cc83d6b7a4": "メンテナーのアクセス設定を保存できませんでした",
@@ -14464,7 +14470,14 @@
   "90084d8fffa782d8": "あなたがリンク",
   "d7ed527e069220cf": "このスレッドから作成",
   "8f6d43742110dd63": "エージェントがリンク",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "にリンク"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "にリンク"
+  ],
   "3b86a20ad2f01d95": "スタックで検出",
   "edd5611a96a67013": "除外済み",
   "3d6039f3e56f6448": "ホストの状態を待っています",
@@ -14496,8 +14509,24 @@
   "4b45e056cfaefaf6": "スレッドから除外",
   "5f029a6440de2840": "リンクされた項目を利用できません",
   "f4c3f09d10b451b3": "スレッドの環境を利用できません。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], " 件リンク済み"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 件オープン"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件リンク済み"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件オープン"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "監視中: チェックの完了、コメントの追加、ブランチの競合が発生するとエージェントが起動します",
   "15a560968264b0ed": "開く",
   "a4e0e1e0bad3dcd8": "リンクされたプルリクエストはありません",
@@ -15142,7 +15171,15 @@
   "e05df18a60c4310e": "共有ポリシー",
   "1a242d5421628927": "購読した間隔が経過した後に、バックグラウンド作業を実行してよいかを制御します。",
   "77fdf9a4e5c0285d": "リモートブランチの状態をバックグラウンドで更新します。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "プロバイダーの状態確認の間隔",
   "bae66b38e31db722": "プロバイダーの利用可否、バージョン、認証状態を更新します。モデルカタログの更新はプロバイダーの更新確認に従います。",
   "4105164e21ea3baf": "ホストの電源モニター",
@@ -18326,7 +18363,6 @@
   ],
   "f21837892a7c1322": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
   "4caaafb5bd6e5556": "法的情報",
-  "3f03f3e80b3c8c28": "T3 Code が収集する仮名化された製品の使用状況データを含め、データの取り扱いについて。",
   "839480a750be0623": ["データの取り扱いについて。", ["telemetryOff"]],
   "54519fa37a8ba2b2": "T3 Code が使用する依存関係、アセット、オプションのツールに関する通知。",
   "e39a57514be028e9": "レビュー",
@@ -22374,7 +22410,13 @@
   "aefb74928bd5de6a": "対応済みにする",
   "4412f47232ce48f8": "引き継ぐ",
   "079c938b15263152": [
-    ["count", "plural", { "other": ["プルリクエストのあるスレッド ", ["shown"], " 件"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["プルリクエストのあるスレッド ", ["shown"], " 件"]
+      }
+    ]
   ],
   "41c31c6ea26aba37": "整理",
   "cdba86ce40c29852": "引き継ぐ",
@@ -22415,5 +22457,35 @@
   "50423d47fe8e463f": "このコピーでは更新をインストールできません。AppImage を直接実行するか、Ubuntu または Debian で .deb パッケージをインストールしてください。",
   "c38ec1ad5100c82e": "手動更新が必要です",
   "bfd4ecb7c3b3287e": "ダウンロードページを開く",
-  "f463760dbdf1e4fa": ["このマシンで T3 Code を手動で ", ["version"], " に更新してください。"]
+  "f463760dbdf1e4fa": ["このマシンで T3 Code を手動で ", ["version"], " に更新してください。"],
+  "80caabdafdf02c40": "Privacy protection",
+  "2c03ac452ff3f6e4": "Off · locked by this fork",
+  "aa176e8e8fbc66d2": "Optional uploads are blocked in this fork. Saved settings and environment variables cannot enable them. These statuses apply to builds from this fork; verify remote servers separately.",
+  "8f44ac8c6276e3ab": "Product usage analytics",
+  "5079df0ef3936434": "Blocks usage events and installation, account and device identifiers.",
+  "e34019c1fcff5be7": "Connection diagnostics uploads",
+  "bcb09dab9d211ee4": "Blocks relay connection traces and diagnostic uploads.",
+  "0f74b10e41c6a65a": "Agent activity sharing",
+  "f7b1bc60d68f8219": "Blocks relay publishing of project and conversation titles, model and activity status.",
+  "efd03f26d3eda662": "Agent feedback uploads",
+  "51267b80f385aa1b": "Blocks feedback reports and attached conversation excerpts.",
+  "52a5a53d141c3b2f": "Mobile crash report uploads",
+  "ed0bea93389c903f": "The mobile crash reporting SDK is removed. Local error logs remain available.",
+  "901fe4a2c74d9147": "ウィンドウを閉じてトレイに格納",
+  "0a937f94d1616965": "Upstream privacy policy. Optional uploads are blocked by this fork.",
+  "b4dd30c4972fce0c": "ウィンドウを閉じてもタスクとローカルサーバーを実行します。トレイメニューから再表示または完全終了できます。",
+  "3497d7c2e47eabb7": "telemetry analytics diagnostics crash feedback activity privacy",
+  "4460301e6f611bc1": "Embedded Tailscale",
+  "7b3642ad102035b1": "Waiting for Tailscale authorization or connection.",
+  "9a92b2fd49e2ab9c": "Tailscale recovery",
+  "2e0faad0ea1b1ef3": "Reopen authorization or restart the connection with the existing device identity.",
+  "b7937a413d869756": "No Tailscale authorization is ready. Try reconnecting.",
+  "89859bf109d5fff2": "Could not open the Tailscale authorization page.",
+  "8ef0fbf2e2d865b2": "Open authorization",
+  "ca9a770401bf3853": "Launch at Windows sign-in",
+  "234520668ca98d44": "5-hour quota",
+  "5047a3dcde5a9f93": "Weekly quota",
+  "484a933461a7088c": "Reset due",
+  "75d6c7fb75c5354a": ["Resets at ", ["time"]],
+  "c777dcec7fc957e8": [["tokens"], " tokens"]
 }

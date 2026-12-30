@@ -1,3 +1,4 @@
+import { vi } from "vite-plus/test";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
@@ -933,3 +934,9 @@ describe("releaseManagedTunnelOnShutdown", () => {
     );
   });
 });
+
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Exercise upstream feature behavior with the fork policy enabled only in this test module.
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

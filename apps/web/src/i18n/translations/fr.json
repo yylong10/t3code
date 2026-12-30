@@ -8412,7 +8412,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8421,7 +8425,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13652,7 +13660,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15304,7 +15322,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15337,10 +15362,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16027,7 +16066,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -19309,7 +19357,6 @@
   ],
   "f21837892a7c1322": "Voyez vos agents, importez des projets et configurez votre téléphone.",
   "4caaafb5bd6e5556": "Mentions légales",
-  "3f03f3e80b3c8c28": "Comment nous traitons vos données, y compris les données d’utilisation du produit pseudonymisées collectées par T3 Code.",
   "839480a750be0623": ["Comment nous traitons vos données. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "Mentions relatives aux dépendances, ressources et outils facultatifs utilisés par T3 Code.",
   "e39a57514be028e9": "Consulter",
@@ -23569,5 +23616,35 @@
     "Sur cette machine, mettez T3 Code à jour manuellement vers la version ",
     ["version"],
     "."
-  ]
+  ],
+  "80caabdafdf02c40": "Privacy protection",
+  "2c03ac452ff3f6e4": "Off · locked by this fork",
+  "aa176e8e8fbc66d2": "Optional uploads are blocked in this fork. Saved settings and environment variables cannot enable them. These statuses apply to builds from this fork; verify remote servers separately.",
+  "8f44ac8c6276e3ab": "Product usage analytics",
+  "5079df0ef3936434": "Blocks usage events and installation, account and device identifiers.",
+  "e34019c1fcff5be7": "Connection diagnostics uploads",
+  "bcb09dab9d211ee4": "Blocks relay connection traces and diagnostic uploads.",
+  "0f74b10e41c6a65a": "Agent activity sharing",
+  "f7b1bc60d68f8219": "Blocks relay publishing of project and conversation titles, model and activity status.",
+  "efd03f26d3eda662": "Agent feedback uploads",
+  "51267b80f385aa1b": "Blocks feedback reports and attached conversation excerpts.",
+  "52a5a53d141c3b2f": "Mobile crash report uploads",
+  "ed0bea93389c903f": "The mobile crash reporting SDK is removed. Local error logs remain available.",
+  "901fe4a2c74d9147": "Fermer dans la zone de notification",
+  "0a937f94d1616965": "Upstream privacy policy. Optional uploads are blocked by this fork.",
+  "b4dd30c4972fce0c": "Continuer les tâches et le serveur local après la fermeture. Le menu de notification permet de rouvrir la fenêtre ou de quitter complètement.",
+  "3497d7c2e47eabb7": "telemetry analytics diagnostics crash feedback activity privacy",
+  "4460301e6f611bc1": "Embedded Tailscale",
+  "7b3642ad102035b1": "Waiting for Tailscale authorization or connection.",
+  "9a92b2fd49e2ab9c": "Tailscale recovery",
+  "2e0faad0ea1b1ef3": "Reopen authorization or restart the connection with the existing device identity.",
+  "b7937a413d869756": "No Tailscale authorization is ready. Try reconnecting.",
+  "89859bf109d5fff2": "Could not open the Tailscale authorization page.",
+  "8ef0fbf2e2d865b2": "Open authorization",
+  "ca9a770401bf3853": "Launch at Windows sign-in",
+  "234520668ca98d44": "5-hour quota",
+  "5047a3dcde5a9f93": "Weekly quota",
+  "484a933461a7088c": "Reset due",
+  "75d6c7fb75c5354a": ["Resets at ", ["time"]],
+  "c777dcec7fc957e8": [["tokens"], " tokens"]
 }

@@ -2,7 +2,7 @@ import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useIsFocused } from "@react-navigation/native";
 import { T, useGT } from "gt-react-native";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 
 import { AppActivityIndicator } from "./ui/AppActivityIndicator";
@@ -16,6 +16,7 @@ import { type MediaActionsSource } from "../lib/mediaActionsSource";
 import { useMediaVideoPlayback } from "../lib/useMediaVideoPlayback";
 import { MediaActionsMenu } from "./MediaActionsMenu";
 import { createAudioPlaybackSession } from "../lib/audioSession";
+import { embeddedRouteFor } from "../native/embeddedTailnetRoute";
 
 function LoadedMediaVideo(props: {
   readonly uri: string;
@@ -34,7 +35,7 @@ function LoadedMediaVideo(props: {
     player.preservesPitch = true;
     player.bufferOptions = { preferredForwardBufferDuration: 5 };
   });
-  const playback = createAudioPlaybackSession(player, true);
+  const playback = useMemo(() => createAudioPlaybackSession(player, true), [player]);
   const { active, fullscreen, createPlayRequest, onFullscreenEnter, onFullscreenExit } =
     useMediaVideoPlayback(player, props, playback);
   const previousPlaybackRequested = useRef(false);
@@ -70,16 +71,22 @@ function LoadedMediaVideo(props: {
     };
   }, [active, fullscreen, player, playback]);
   const { status } = useEvent(player, "statusChange", { status: player.status });
-  const loadSource = useEffectEvent(async (signal: AbortSignal) => {
-    const playIfUninterrupted = createPlayRequest();
-    const uri = props.resolvePlaybackUri ? await props.resolvePlaybackUri() : props.uri;
-    if (signal.aborted) return;
-    if (uri === null) throw new Error("Video unavailable");
-    playback.pause();
-    previousPlaybackRequested.current = false;
-    await player.replaceAsync({ uri, contentType: "progressive" });
-    if (!signal.aborted && props.playRequested) await playIfUninterrupted();
-  });
+  const loadSource = useEffectEvent(
+    async (signal: AbortSignal, retain: (release: () => void) => void) => {
+      const playIfUninterrupted = createPlayRequest();
+      const uri = props.resolvePlaybackUri ? await props.resolvePlaybackUri() : props.uri;
+      if (signal.aborted) return;
+      if (uri === null) throw new Error("Video unavailable");
+      const route = Platform.OS === "android" ? embeddedRouteFor(new URL(uri)) : undefined;
+      const preview = route ? await (await route).preview(uri) : undefined;
+      if (preview) retain(() => void preview.close().catch(() => undefined));
+      if (signal.aborted) return;
+      playback.pause();
+      previousPlaybackRequested.current = false;
+      await player.replaceAsync({ uri: preview?.url ?? uri, contentType: "progressive" });
+      if (!signal.aborted && props.playRequested) await playIfUninterrupted();
+    },
+  );
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the video source into the native player and aborts the load on cleanup
   useEffect(() => {
@@ -87,7 +94,11 @@ function LoadedMediaVideo(props: {
     // oxlint-disable-next-line react/set-state-in-effect -- Starting a native media load publishes pending before its async result.
     setLoadState("pending");
     // A renewed signature is used on Retry, not as a reason to reset the native player.
-    void loadSource(controller.signal).then(
+    let release: (() => void) | undefined;
+    void loadSource(controller.signal, (dispose) => {
+      if (controller.signal.aborted) dispose();
+      else release = dispose;
+    }).then(
       () => {
         if (!controller.signal.aborted) setLoadState("complete");
       },
@@ -95,7 +106,10 @@ function LoadedMediaVideo(props: {
         if (!controller.signal.aborted) setLoadState("error");
       },
     );
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      release?.();
+    };
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A play request or Retry (attempt) reloads the source into the same player.
   }, [player, props.playRequested, attempt]);
 

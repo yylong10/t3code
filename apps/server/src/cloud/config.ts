@@ -1,3 +1,5 @@
+import { officialT3ServicesAllowed } from "@t3tools/shared/privacy";
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 import {
   RelayManagedEndpointOrigin,
   RelayManagedEndpointRuntimeConfig,
@@ -42,7 +44,7 @@ export const decodeConfirmedOrigin = Schema.decodeUnknownOption(
 );
 
 export function isAgentActivityPublishingEnabledValue(value: string | null): boolean {
-  return value === "true";
+  return optionalDataCollectionAllowed && value === "true";
 }
 
 /**
@@ -92,7 +94,9 @@ export const readRelayConnection = Effect.all([
   readSecretString(RELAY_ENVIRONMENT_CREDENTIAL_SECRET),
 ]).pipe(
   Effect.map(([url, environmentCredential]) =>
-    url && environmentCredential ? { url, environmentCredential } : null,
+    officialT3ServicesAllowed && url && environmentCredential
+      ? { url, environmentCredential }
+      : null,
   ),
 );
 

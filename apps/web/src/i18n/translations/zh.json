@@ -7633,7 +7633,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ]
       }
@@ -12569,7 +12573,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": [
     "复制 ",
@@ -14117,7 +14131,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -14143,8 +14164,24 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已关联 ", ["count"], " 个"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个开放"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -14779,7 +14816,15 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -17892,7 +17937,6 @@
   "515276a96c03e6f4": ["此环境由 ", ["organization"], " 管理，部分设置和功能遵循其策略。"],
   "f21837892a7c1322": "查看你的智能体、导入项目并设置手机。",
   "4caaafb5bd6e5556": "法律信息",
-  "3f03f3e80b3c8c28": "我们如何处理你的数据，包括 T3 Code 收集的假名化产品使用数据。",
   "839480a750be0623": ["我们如何处理你的数据。", ["telemetryOff"]],
   "54519fa37a8ba2b2": "T3 Code 使用的依赖项、素材和可选工具的声明。",
   "e39a57514be028e9": "查看",
@@ -21823,7 +21867,15 @@
   "1d0c0c1419decff5": "置顶",
   "aefb74928bd5de6a": "搞定",
   "4412f47232ce48f8": "移交",
-  "079c938b15263152": [["count", "plural", { "other": [["shown"], "个包含拉取请求的线程"] }]],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["shown"], "个包含拉取请求的线程"]
+      }
+    ]
+  ],
   "41c31c6ea26aba37": "整理",
   "cdba86ce40c29852": "交接",
   "1957ad8996a70911": [
@@ -21863,5 +21915,35 @@
   "50423d47fe8e463f": "此副本无法安装更新。请直接运行 AppImage，或在 Ubuntu 或 Debian 上安装 .deb 软件包。",
   "c38ec1ad5100c82e": "需要手动更新",
   "bfd4ecb7c3b3287e": "打开下载页面",
-  "f463760dbdf1e4fa": ["请在这台设备上手动将 T3 Code 更新到 ", ["version"], " 版本。"]
+  "f463760dbdf1e4fa": ["请在这台设备上手动将 T3 Code 更新到 ", ["version"], " 版本。"],
+  "80caabdafdf02c40": "隐私保护",
+  "2c03ac452ff3f6e4": "已关闭 · 本分支锁定",
+  "aa176e8e8fbc66d2": "本分支禁止可选数据上传，已保存的设置和环境变量无法重新开启。以下状态适用于本分支构建；远端服务器需单独核验。",
+  "8f44ac8c6276e3ab": "产品使用统计",
+  "5079df0ef3936434": "禁止上传使用事件及安装、账户和设备标识。",
+  "e34019c1fcff5be7": "连接诊断上传",
+  "bcb09dab9d211ee4": "禁止上传中继连接追踪及诊断信息。",
+  "0f74b10e41c6a65a": "Agent 活动分享",
+  "f7b1bc60d68f8219": "禁止向中继发布项目与会话标题、模型及活动状态。",
+  "efd03f26d3eda662": "Agent 反馈上传",
+  "51267b80f385aa1b": "禁止上传反馈报告及附带的对话片段。",
+  "52a5a53d141c3b2f": "手机崩溃报告上传",
+  "ed0bea93389c903f": "已移除手机崩溃上报 SDK，本地错误日志仍可查看。",
+  "901fe4a2c74d9147": "关闭窗口时缩到托盘",
+  "0a937f94d1616965": "上游隐私政策。本分支禁止可选数据上传。",
+  "b4dd30c4972fce0c": "关闭窗口后继续运行任务和本地服务。通过托盘菜单重新打开窗口，或完全退出应用。",
+  "3497d7c2e47eabb7": "遥测 统计 诊断 崩溃 反馈 活动 隐私",
+  "ca9a770401bf3853": "登录 Windows 时启动",
+  "4460301e6f611bc1": "Embedded Tailscale",
+  "7b3642ad102035b1": "Waiting for Tailscale authorization or connection.",
+  "9a92b2fd49e2ab9c": "Tailscale recovery",
+  "2e0faad0ea1b1ef3": "Reopen authorization or restart the connection with the existing device identity.",
+  "b7937a413d869756": "No Tailscale authorization is ready. Try reconnecting.",
+  "89859bf109d5fff2": "Could not open the Tailscale authorization page.",
+  "8ef0fbf2e2d865b2": "Open authorization",
+  "234520668ca98d44": "5 小时额度",
+  "5047a3dcde5a9f93": "周额度",
+  "484a933461a7088c": "Reset due",
+  "75d6c7fb75c5354a": ["Resets at ", ["time"]],
+  "c777dcec7fc957e8": [["tokens"], " tokens"]
 }

@@ -22,6 +22,24 @@ import * as DateTime from "effect/DateTime";
 
 import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
 
+export function groupAntigravityUsageWindows(windows: readonly ServerProviderUsageWindow[]) {
+  const groups = new Map<string, ServerProviderUsageWindow[]>();
+  for (const window of windows) {
+    const family = window.id.startsWith("gemini-")
+      ? "Gemini"
+      : window.id.startsWith("3p-")
+        ? "Claude / GPT"
+        : "Other";
+    const group = groups.get(family) ?? [];
+    group.push(window);
+    groups.set(family, group);
+  }
+  return ["Gemini", "Claude / GPT", "Other"].flatMap((label) => {
+    const windows = groups.get(label);
+    return windows ? [{ label, windows }] : [];
+  });
+}
+
 const MINUTE = 60_000;
 
 export function exhaustedUsageWindow(

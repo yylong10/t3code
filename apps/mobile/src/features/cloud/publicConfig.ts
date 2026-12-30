@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { officialT3ServicesAllowed, optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 import { relayClerkTokenOptions } from "@t3tools/shared/relayAuth";
 import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
 import * as Schema from "effect/Schema";
@@ -59,16 +60,24 @@ function normalizeSecureUrl(value: unknown): string | null {
 export function resolveCloudPublicConfig(extra: ExpoExtra = Constants.expoConfig?.extra) {
   return {
     clerk: {
-      publishableKey: trimNonEmpty(extra?.clerk?.publishableKey),
-      jwtTemplate: trimNonEmpty(extra?.clerk?.jwtTemplate),
+      publishableKey: officialT3ServicesAllowed ? trimNonEmpty(extra?.clerk?.publishableKey) : null,
+      jwtTemplate: officialT3ServicesAllowed ? trimNonEmpty(extra?.clerk?.jwtTemplate) : null,
     },
     relay: {
-      url: normalizeSecureRelayUrl(trimNonEmpty(extra?.relay?.url) ?? ""),
+      url: officialT3ServicesAllowed
+        ? normalizeSecureRelayUrl(trimNonEmpty(extra?.relay?.url) ?? "")
+        : null,
     },
     observability: {
-      tracesUrl: normalizeSecureUrl(extra?.observability?.tracesUrl),
-      tracesDataset: trimNonEmpty(extra?.observability?.tracesDataset),
-      tracesToken: trimNonEmpty(extra?.observability?.tracesToken),
+      tracesUrl: optionalDataCollectionAllowed
+        ? normalizeSecureUrl(extra?.observability?.tracesUrl)
+        : null,
+      tracesDataset: optionalDataCollectionAllowed
+        ? trimNonEmpty(extra?.observability?.tracesDataset)
+        : null,
+      tracesToken: optionalDataCollectionAllowed
+        ? trimNonEmpty(extra?.observability?.tracesToken)
+        : null,
     },
   } satisfies CloudPublicConfig;
 }

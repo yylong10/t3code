@@ -1,3 +1,4 @@
+import deepseekIcon from "./dsh-deepseek.ico?url";
 import { type CSSProperties, memo } from "react";
 
 import {
@@ -134,7 +135,16 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
       style={accentStyle}
       data-provider-accent-color={accentColor}
     >
-      {isAcpRegistry ? (
+      {isAcpRegistry &&
+      props.displayName === "DeepSeek (DSH)" &&
+      !props.acpRegistryAgentId &&
+      !props.acpRegistryIconUrl ? (
+        <img
+          alt=""
+          src={deepseekIcon}
+          className={cn("size-5 shrink-0 object-contain", iconClassName)}
+        />
+      ) : isAcpRegistry ? (
         <AcpRegistryAgentIcon
           className={cn("size-5 rounded-none bg-transparent", iconClassName)}
           fallbackClassName="size-full"

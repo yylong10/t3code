@@ -237,5 +237,10 @@
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
-  "9836bb67559ddebc": "Öppna nedladdningssidan"
+  "9836bb67559ddebc": "Öppna nedladdningssidan",
+  "5cdf57f3804bcdc6": "Öppna T3 Code",
+  "083c10d521789185": "Avsluta helt",
+  "82d9625338708d43": "Open Settings",
+  "ca9a770401bf3853": "Launch at Windows sign-in",
+  "901fe4a2c74d9147": "Close window to tray"
 }

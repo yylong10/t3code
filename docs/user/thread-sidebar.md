@@ -6,6 +6,7 @@ Use a separate thread for each task. Choose **New worktree** when a task needs i
 
 - **Web and desktop**: **New thread** opens the project picker when you have multiple open projects (unless the sidebar is filtered to one project). `Shift`-click to start in the current project. To reuse an existing worktree, choose **New thread in this worktree** from the branch toolbar.
 - **Mobile**: **New thread** uses the current, filtered, or last-opened project. Disable **Settings → General → Use last project** to pick every time.
+- **Project selection**: The sidebar's single selected project is the default for new threads in both layouts, including the New thread shortcut and the startup home screen. Selecting a different project also opens its draft when the current draft is empty and voice input is idle. With only one available project, New thread uses that project even when a conversation from another project is open. Existing conversations and drafts with text or attachments keep their project. All projects or multiple selected projects do not force a project; choosing No project starts without one. The central project picker lets you choose a different project for an individual draft.
 - **Defaults**: New threads inherit your last model and mode unless the project sets its own model default.
 
 ### Start without a project
@@ -146,3 +147,7 @@ Ask a quick side question about a thread without polluting its history. A side c
 - **Find later**: Listed under **Side chats** in thread details (web/desktop) or above the composer (mobile); hidden from the main sidebar.
 - **Bring results back**: Click **Add to chat** in the side chat, or `@`-mention its title in the parent composer (not readable by external OpenCode servers).
 - **Lifecycle**: Closing an unused side chat deletes it. Deleting or archiving the parent thread deletes or archives its side chats.
+
+## Windows tray
+
+Enable **Settings → General → Close window to tray** to keep tasks and the local server running after closing the window. Click the tray icon to reopen T3 Code, or right-click it and choose **Quit completely** to stop the app and its local server. The normal minimize button keeps the app in the taskbar.

@@ -1,3 +1,4 @@
+import { officialT3ServicesAllowed } from "@t3tools/shared/privacy";
 /**
  * managedLimits - what `limits.clients` and `limits.connect` in the managed policy allow, and the
  * one error every refusal uses so each transport can show the administrator's organization.
@@ -74,7 +75,9 @@ export const allowsRemoteClients = (policy: PolicyDocument) =>
 
 /** T3 Connect is a way for remote clients in, so a policy without `remote` turns it off too. */
 export const allowsConnect = (policy: PolicyDocument) =>
-  policy.document?.limits?.connect !== false && allowsRemoteClients(policy);
+  officialT3ServicesAllowed &&
+  policy.document?.limits?.connect !== false &&
+  allowsRemoteClients(policy);
 
 const refuse = (policy: PolicyDocument, action: string, detail?: string) =>
   new ManagedPolicyRefusedError({

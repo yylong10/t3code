@@ -28,13 +28,14 @@ import { environmentSession } from "./session";
 import {
   downloadAndShareAttachment,
   downloadAttachmentForPreview,
+  openAttachmentInViewer,
   shareLocalAttachment,
 } from "../lib/attachmentDownload";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { loadLocalAttachmentPreview } from "../lib/localAttachmentPreview";
 import { mediaLibraryKind, saveToMediaLibrary } from "../lib/saveToMediaLibrary";
 
-type MediaMenuActionId = MediaActionId | "add-to-chat";
+type MediaMenuActionId = MediaActionId | "add-to-chat" | "open-external";
 
 const SAVED_CONFIRMATION_MS = 2_000;
 
@@ -54,6 +55,7 @@ export function useMediaActions(
   options?: {
     /** Lets a started save finish after the viewer closes; only its result UI stops with unmount. */
     readonly keepSavingAfterClose?: boolean;
+    readonly openInExternalViewer?: boolean;
     readonly onAttachFile?: AttachPreviewFile | undefined;
   },
 ) {
@@ -78,7 +80,9 @@ export function useMediaActions(
   const libraryKind = source ? mediaLibraryKind(source.mimeType) : null;
   const controller = useRef<AbortController | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [busy, setBusy] = useState<"share" | "save-to-library" | "attach-file" | null>(null);
+  const [busy, setBusy] = useState<
+    "share" | "save-to-library" | "attach-file" | "open-external" | null
+  >(null);
   const [saved, setSaved] = useState(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels page-owned work and stops updating busy state on unmount
   useEffect(
@@ -107,13 +111,15 @@ export function useMediaActions(
           Dialog.alert(
             kind === "share"
               ? m(msg("Could not share file"))
-              : kind === "attach-file"
-                ? /^(image|video)\//.test(source?.mimeType ?? "")
-                  ? m(msg("Could not attach photo or video"))
-                  : m(msg("Could not attach file"))
-                : libraryKind === "video"
-                  ? m(msg("Could not save video"))
-                  : m(msg("Could not save image")),
+              : kind === "open-external"
+                ? m(msg("Could not open file"))
+                : kind === "attach-file"
+                  ? /^(image|video)\//.test(source?.mimeType ?? "")
+                    ? m(msg("Could not attach photo or video"))
+                    : m(msg("Could not attach file"))
+                  : libraryKind === "video"
+                    ? m(msg("Could not save video"))
+                    : m(msg("Could not save image")),
             errorDisplayMessage(error, m) ?? m(msg("Try again.")),
           );
         }
@@ -154,6 +160,18 @@ export function useMediaActions(
       };
       if (/^(file|content):/i.test(uri)) await shareLocalAttachment({ ...input, uri });
       else await downloadAndShareAttachment({ ...input, url: uri });
+    });
+
+  const openExternal = () =>
+    run("open-external", async (source, signal) => {
+      if ("attachment" in source) return;
+      const uri = await hostUri(source, signal);
+      if (uri === null) return;
+      await openAttachmentInViewer({
+        uri,
+        attachment: { name: source.name, mimeType: source.mimeType },
+        signal,
+      });
     });
 
   const localMediaFile = async (
@@ -271,6 +289,16 @@ export function useMediaActions(
                       path: relativePath.split("/"),
                     });
                   },
+                },
+              ]
+            : []),
+          ...(options?.openInExternalViewer && !("attachment" in source)
+            ? [
+                {
+                  id: "open-external" as const,
+                  title: gt`Open in file viewer`,
+                  run: openExternal,
+                  disabled: busy !== null || !canReadMedia,
                 },
               ]
             : []),

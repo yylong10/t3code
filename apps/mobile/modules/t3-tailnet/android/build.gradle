@@ -1,0 +1,29 @@
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+  namespace 'expo.modules.t3tailnet'
+  compileSdk rootProject.ext.compileSdkVersion
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+def tailnetAar = providers.environmentVariable('T3_ANDROID_TAILNET_AAR')
+if (tailnetAar.isPresent()) {
+  def archive = file(tailnetAar.get())
+  if (!archive.isFile()) throw new GradleException('T3_ANDROID_TAILNET_AAR must point to the built tailnet library')
+  android.sourceSets.main.java.srcDir('src/embedded/java')
+  dependencies { compileOnly files(archive) }
+
+  def app = rootProject.project(':app')
+  app.plugins.withId('com.android.application') {
+    app.dependencies.add('runtimeOnly', app.files(archive))
+  }
+} else {
+  android.sourceSets.main.java.srcDir('src/disabled/java')
+}
+
+dependencies { implementation project(':expo-modules-core') }

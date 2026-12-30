@@ -1,8 +1,9 @@
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 // Start off until the saved connection-traces preference loads.
 let sending = false;
 let changedSinceLoad = false;
 
-export const connectionTracesEnabled = () => sending;
+export const connectionTracesEnabled = () => optionalDataCollectionAllowed && sending;
 export function setConnectionTracesEnabled(enabled: boolean): void {
   changedSinceLoad = true;
   sending = enabled;

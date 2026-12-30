@@ -1,3 +1,4 @@
+import { officialT3ServicesAllowed } from "@t3tools/shared/privacy";
 import {
   clerkFrontendApiHostnameFromPublishableKey,
   relayClerkTokenOptions,
@@ -105,7 +106,12 @@ export function resolveRelayTracingConfig() {
 }
 
 export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boolean {
-  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
+  if (
+    !officialT3ServicesAllowed ||
+    !config.clerkPublishableKey ||
+    !config.clerkJwtTemplate ||
+    !config.relayUrl
+  ) {
     return false;
   }
 

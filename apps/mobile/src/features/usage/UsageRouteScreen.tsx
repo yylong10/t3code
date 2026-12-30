@@ -1,3 +1,4 @@
+import { UsageQuickSummary } from "./UsageQuickSummary";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -314,6 +315,9 @@ function UsageScreen(props: {
           }
         >
           <View className="w-full gap-4 self-center" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
+            {!showingLimits ? (
+              <UsageQuickSummary selectedEnvironmentIds={selectedEnvironmentIds} />
+            ) : null}
             {wide ? (
               <View className="flex-row items-center gap-3">
                 {showingLimits ? (

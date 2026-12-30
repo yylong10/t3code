@@ -572,13 +572,16 @@ function ConnectionsSettingsContent({
       !readEnvironmentScope(primaryEnvironmentId, AuthEnvironmentMaintainScope)
     )
       return;
-    if (!isTailscaleServePortValid) return;
+    if (!desktopServerExposureState?.embeddedTailscaleAvailable && !isTailscaleServePortValid)
+      return;
     setIsUpdatingTailscaleServe(true);
     setDesktopServerExposureMutationError(null);
     const settled = await settlePromise(async () => {
       await desktopBridge.setTailscaleServeEnabled({
         enabled: true,
-        port: parsedTailscaleServePort,
+        port: desktopServerExposureState?.embeddedTailscaleAvailable
+          ? DEFAULT_TAILSCALE_SERVE_PORT
+          : parsedTailscaleServePort,
       });
       refreshDesktopNetworkAccessState();
       setPendingTailscaleServeEndpoint(null);
@@ -603,7 +606,11 @@ function ConnectionsSettingsContent({
 
   const handleStartTailscaleServeSetup = (endpoint: AdvertisedEndpoint) => {
     setTailscaleServePortInput(
-      String(desktopServerExposureState?.tailscaleServePort ?? DEFAULT_TAILSCALE_SERVE_PORT),
+      String(
+        desktopServerExposureState?.embeddedTailscaleAvailable
+          ? DEFAULT_TAILSCALE_SERVE_PORT
+          : (desktopServerExposureState?.tailscaleServePort ?? DEFAULT_TAILSCALE_SERVE_PORT),
+      ),
     );
     setPendingTailscaleServeEndpoint(endpoint);
   };
@@ -858,7 +865,26 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       void handleRevokeOtherDesktopClients();
     }
   };
-  const tailscaleHttpsEndpoint = desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
+  const embeddedTailscale = desktopServerExposureState?.embeddedTailscaleAvailable === true;
+  const embeddedEndpointUrl = embeddedTailscale
+    ? primaryServerConfig?.directEndpoints?.find(
+        (endpoint) => endpoint.kind === "tailnet" && endpoint.httpBaseUrl.startsWith("https://"),
+      )?.httpBaseUrl
+    : undefined;
+  const embeddedEndpoint: AdvertisedEndpoint = {
+    id: "tailscale-magicdns:embedded",
+    label: "Tailscale",
+    provider: { id: "tailscale", label: "Tailscale", kind: "private-network", isAddon: false },
+    httpBaseUrl: embeddedEndpointUrl ?? "https://localhost",
+    wsBaseUrl: embeddedEndpointUrl?.replace(/^https:/u, "wss:") ?? "wss://localhost",
+    reachability: "private-network",
+    compatibility: { hostedHttpsApp: "compatible", desktopApp: "compatible" },
+    source: "server",
+    status: embeddedEndpointUrl ? "available" : "unavailable",
+  };
+  const tailscaleHttpsEndpoint = embeddedTailscale
+    ? embeddedEndpoint
+    : (desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null);
   const visibleDesktopNetworkAdvertisedEndpoints = isLocalBackendNetworkAccessible
     ? desktopAdvertisedEndpoints.filter((endpoint) => !isTailscaleHttpsEndpoint(endpoint))
     : [];
@@ -1158,18 +1184,26 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
 
   const renderTailscaleRow = () => (
     <SettingsRow
-      title={searchableSetting("tailscale-https").title}
+      title={
+        embeddedTailscale ? gt`Embedded Tailscale` : searchableSetting("tailscale-https").title
+      }
       description={
         tailscaleHttpsEndpoint
           ? tailscaleHttpsEndpoint.status === "available"
             ? tailscaleHttpsEndpoint.httpBaseUrl
-            : gt`Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.`
+            : embeddedTailscale && desktopServerExposureState?.tailscaleServeEnabled
+              ? gt`Waiting for Tailscale authorization or connection.`
+              : gt`Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.`
           : missingTailscaleEndpointDescription(desktopServerExposureState, m)
       }
       control={
         tailscaleHttpsEndpoint ? (
           <Switch
-            checked={tailscaleHttpsEndpoint.status === "available"}
+            checked={
+              embeddedTailscale
+                ? desktopServerExposureState?.tailscaleServeEnabled === true
+                : tailscaleHttpsEndpoint.status === "available"
+            }
             disabled={isUpdatingTailscaleServe}
             onCheckedChange={(checked) => {
               if (checked) {
@@ -1185,6 +1219,49 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       managed={tailscaleHttpsEndpoint?.status === "available" ? undefined : remoteClientsDenial}
     />
   );
+  const renderEmbeddedRecovery = () =>
+    embeddedTailscale &&
+    desktopServerExposureState?.tailscaleServeEnabled &&
+    !embeddedEndpointUrl ? (
+      <SettingsRow
+        title={gt`Tailscale recovery`}
+        description={gt`Reopen authorization or restart the connection with the existing device identity.`}
+        control={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={isUpdatingTailscaleServe}
+              onClick={() => {
+                const reopen = desktopBridge?.openEmbeddedTailscaleAuthorization;
+                if (!reopen) return;
+                setDesktopServerExposureMutationError(null);
+                void reopen().then(
+                  (opened) => {
+                    if (!opened)
+                      setDesktopServerExposureMutationError(
+                        gt`No Tailscale authorization is ready. Try reconnecting.`,
+                      );
+                  },
+                  () =>
+                    setDesktopServerExposureMutationError(
+                      gt`Could not open the Tailscale authorization page.`,
+                    ),
+                );
+              }}
+            >
+              {gt`Open authorization`}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={isUpdatingTailscaleServe}
+              onClick={() => void handleConfirmTailscaleServeSetup()}
+            >
+              {gt`Reconnect`}
+            </Button>
+          </div>
+        }
+      />
+    ) : null;
   const newestPairingLink = visibleDesktopPairingLinks.find(
     (pairingLink) => pairingLink.id === newestPairingLinkId,
   );
@@ -1434,6 +1511,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 {renderNetworkAccessRow()}
                 {renderEndpointRows()}
                 {renderTailscaleRow()}
+                {renderEmbeddedRecovery()}
                 {renderWslRow()}
               </>
             ) : canManageLocalBackend ? (

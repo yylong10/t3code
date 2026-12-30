@@ -529,6 +529,7 @@ export interface DesktopServerExposureState {
   endpointUrl: string | null;
   advertisedHost: string | null;
   tailscaleServeEnabled: boolean;
+  embeddedTailscaleAvailable?: boolean;
   tailscaleServePort: number;
 }
 
@@ -537,6 +538,7 @@ export const DesktopServerExposureStateSchema = Schema.Struct({
   endpointUrl: Schema.NullOr(Schema.String),
   advertisedHost: Schema.NullOr(Schema.String),
   tailscaleServeEnabled: Schema.Boolean,
+  embeddedTailscaleAvailable: Schema.optionalKey(Schema.Boolean),
   tailscaleServePort: Schema.Number,
 });
 
@@ -1216,6 +1218,7 @@ export interface DesktopBridge {
   resolveSshPasswordPrompt: (requestId: string, password: string | null) => Promise<void>;
   getServerExposureState: () => Promise<DesktopServerExposureState>;
   setServerExposureMode: (mode: DesktopServerExposureMode) => Promise<DesktopServerExposureState>;
+  openEmbeddedTailscaleAuthorization?: () => Promise<boolean>;
   setTailscaleServeEnabled: (input: {
     readonly enabled: boolean;
     readonly port?: number;

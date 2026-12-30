@@ -177,3 +177,5 @@ describe("attachment preview files", () => {
     expect(mocks.deleted).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("../native/embeddedTailnetRoute", () => ({ embeddedRouteFor: () => undefined }));

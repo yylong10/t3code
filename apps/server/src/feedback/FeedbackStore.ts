@@ -1,3 +1,4 @@
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 // Stores agent feedback reports and shows the cards of requested ones. A card is answered from
 // what it recorded, so it stays answerable after its turn ends and after a restart.
 import {
@@ -94,7 +95,7 @@ export const allowedBy = (
   userRequested: boolean,
   source: FeedbackSource,
 ): Effect.Effect<void, FeedbackOffError | FeedbackNotRequestedError> =>
-  mode === "off"
+  !optionalDataCollectionAllowed || mode === "off"
     ? Effect.fail(new FeedbackOffError({}))
     : mode === "on-request" && !userRequested
       ? Effect.fail(new FeedbackNotRequestedError({ source }))

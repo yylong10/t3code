@@ -17,10 +17,11 @@ import org.robolectric.shadows.InputDeviceBuilder
 @Config(sdk = [36], manifest = Config.NONE)
 class ComposerSubmitTest {
   private val sends = mutableListOf<Boolean>()
+  private val queues = mutableListOf<Boolean>()
   private val editor = SelectionAwareEditText(RuntimeEnvironment.getApplication()).apply {
     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
     submitEnabled = true
-    submitListener = { alternate -> sends += alternate }
+    submitListener = { alternate, queue -> sends += alternate; queues += queue }
   }
 
   private fun keyboard(id: Int, type: Int = InputDevice.KEYBOARD_TYPE_ALPHABETIC): InputDevice =
@@ -59,6 +60,7 @@ class ComposerSubmitTest {
     pressReturn(KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
 
     assertEquals(listOf(false, true), sends)
+    assertEquals(listOf(false, true), queues)
     assertEquals("\n", editor.text.toString())
   }
 

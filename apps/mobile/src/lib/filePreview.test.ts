@@ -666,3 +666,10 @@ describe("ThreadFeed previews", () => {
     }
   });
 });
+
+// The React DOM harness has no Android native transport.
+vi.mock("../native/embeddedTailnetRoute", () => ({
+  selectedEmbeddedRouteHost: () => null,
+  embeddedRouteFor: () => undefined,
+  fetchThroughEmbeddedRoute: (...args: Parameters<typeof fetch>) => fetch(...args),
+}));

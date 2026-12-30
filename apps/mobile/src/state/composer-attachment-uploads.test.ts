@@ -18,6 +18,7 @@ const native = vi.hoisted(() => ({
   nextId: 0,
   nextUuid: 0,
   remove: Symbol("remove"),
+  checkHttpOrigin: Symbol("check-http-origin"),
   transfer:
     vi.fn<(uri: string, url: string, options: UploadOptions) => Promise<{ status: number }>>(),
 }));
@@ -146,6 +147,7 @@ vi.mock("./attachments", async () => {
           }),
       },
       remove: native.remove,
+      checkHttpOrigin: native.checkHttpOrigin,
     },
   };
 });
@@ -174,6 +176,7 @@ vi.mock("@t3tools/client-runtime/state/runtime", async (importOriginal) => {
         native.server.delete(target.input.attachmentId);
         return { _tag: "Success", value: undefined };
       }
+      if (command === native.checkHttpOrigin) return { _tag: "Success", value: undefined };
       throw new Error("Unexpected RPC command");
     },
   };
@@ -387,3 +390,9 @@ it("uploads draft attachments for threads whose ids contain colons", () => {
     keys.map((key) => [key, environmentId]),
   );
 });
+
+// this test runs without the Android native transport
+vi.mock("../native/embeddedTailnetRoute", () => ({
+  embeddedRouteFor: () => undefined,
+  fetchThroughEmbeddedRoute: (...args: Parameters<typeof fetch>) => fetch(...args),
+}));

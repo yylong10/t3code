@@ -571,3 +571,8 @@ describe("prepareTurnAttachments", () => {
     }),
   );
 });
+
+vi.mock("../native/embeddedTailnetRoute", () => ({
+  embeddedRouteFor: () => undefined,
+  selectedEmbeddedRouteHost: () => null,
+}));

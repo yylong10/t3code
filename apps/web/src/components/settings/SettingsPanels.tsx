@@ -1,6 +1,7 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
+import { PrivacyProtectionSettings } from "./PrivacyProtectionSettings";
 import { NotificationSettings } from "./NotificationSettings";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
@@ -1149,6 +1150,36 @@ export function GeneralSettingsPanel() {
             />
           }
         />
+        {isElectron && navigator.platform.startsWith("Win") ? (
+          <>
+            <SettingsRow
+              {...setting("launch-on-login")}
+              control={
+                <Switch
+                  checked={settings.launchOnLogin}
+                  onCheckedChange={(checked) => updateSettings({ launchOnLogin: Boolean(checked) })}
+                  aria-label={gt`Launch at Windows sign-in`}
+                />
+              }
+            />
+            <SettingsRow
+              {...setting("close-to-tray")}
+              description={
+                <T>
+                  Keep tasks and the local server running when the window is closed. Use the tray
+                  menu to reopen the window or quit completely.
+                </T>
+              }
+              control={
+                <Switch
+                  checked={settings.closeToTray}
+                  onCheckedChange={(checked) => updateSettings({ closeToTray: Boolean(checked) })}
+                  aria-label={gt`Close window to tray`}
+                />
+              }
+            />
+          </>
+        ) : null}
         {isElectron ? (
           <SettingsRow
             {...setting("quit-confirmation")}
@@ -2679,12 +2710,14 @@ export function AboutSettingsPanel() {
         )}
       </SettingsSection>
 
+      <PrivacyProtectionSettings />
+
       <SettingsSection id="legal" title={gt`Legal`}>
         <SettingsRow
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt`How we handle your data, including the pseudonymous product usage data T3 Code collects.`
+              ? gt`Upstream privacy policy. Optional uploads are blocked by this fork.`
               : gt`How we handle your data. ${{ telemetryOff }}`
           }
           control={

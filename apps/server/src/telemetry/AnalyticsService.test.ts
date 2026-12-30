@@ -1,3 +1,12 @@
+import { vi } from "vite-plus/test";
+
+// Exercise upstream transport behavior separately from the fork policy regressions.
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Only bypass the compile-time fork switch to retain upstream transport coverage; unmocked Privacy tests assert production blocking.
+vi.mock("@t3tools/shared/privacy", () => ({
+  optionalDataCollectionAllowed: true,
+  officialT3ServicesAllowed: true,
+}));
+
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";

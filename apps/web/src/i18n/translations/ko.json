@@ -7802,7 +7802,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -12839,9 +12847,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14383,7 +14397,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14415,8 +14436,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -15054,7 +15091,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -18203,7 +18248,6 @@
   ],
   "f21837892a7c1322": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
   "4caaafb5bd6e5556": "법적 고지",
-  "3f03f3e80b3c8c28": "T3 Code가 수집하는 가명 처리된 제품 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
   "839480a750be0623": ["데이터를 처리하는 방법입니다. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "T3 Code에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",
@@ -22201,7 +22245,13 @@
   "aefb74928bd5de6a": "정리",
   "4412f47232ce48f8": "넘기기",
   "079c938b15263152": [
-    ["count", "plural", { "other": ["풀 리퀘스트가 있는 스레드 ", ["shown"], "개"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["풀 리퀘스트가 있는 스레드 ", ["shown"], "개"]
+      }
+    ]
   ],
   "41c31c6ea26aba37": "분류",
   "cdba86ce40c29852": "전달",
@@ -22242,5 +22292,35 @@
   "50423d47fe8e463f": "이 복사본은 업데이트를 설치할 수 없습니다. AppImage를 직접 실행하거나 Ubuntu 또는 Debian에서 .deb 패키지를 설치하세요.",
   "c38ec1ad5100c82e": "수동 업데이트 필요",
   "bfd4ecb7c3b3287e": "다운로드 페이지 열기",
-  "f463760dbdf1e4fa": ["이 컴퓨터에서 T3 Code를 ", ["version"], " 버전으로 수동 업데이트하세요."]
+  "f463760dbdf1e4fa": ["이 컴퓨터에서 T3 Code를 ", ["version"], " 버전으로 수동 업데이트하세요."],
+  "80caabdafdf02c40": "Privacy protection",
+  "2c03ac452ff3f6e4": "Off · locked by this fork",
+  "aa176e8e8fbc66d2": "Optional uploads are blocked in this fork. Saved settings and environment variables cannot enable them. These statuses apply to builds from this fork; verify remote servers separately.",
+  "8f44ac8c6276e3ab": "Product usage analytics",
+  "5079df0ef3936434": "Blocks usage events and installation, account and device identifiers.",
+  "e34019c1fcff5be7": "Connection diagnostics uploads",
+  "bcb09dab9d211ee4": "Blocks relay connection traces and diagnostic uploads.",
+  "0f74b10e41c6a65a": "Agent activity sharing",
+  "f7b1bc60d68f8219": "Blocks relay publishing of project and conversation titles, model and activity status.",
+  "efd03f26d3eda662": "Agent feedback uploads",
+  "51267b80f385aa1b": "Blocks feedback reports and attached conversation excerpts.",
+  "52a5a53d141c3b2f": "Mobile crash report uploads",
+  "ed0bea93389c903f": "The mobile crash reporting SDK is removed. Local error logs remain available.",
+  "901fe4a2c74d9147": "창을 닫으면 트레이로 이동",
+  "0a937f94d1616965": "Upstream privacy policy. Optional uploads are blocked by this fork.",
+  "b4dd30c4972fce0c": "창을 닫아도 작업과 로컬 서버를 계속 실행합니다. 트레이 메뉴에서 창을 다시 열거나 완전히 종료할 수 있습니다.",
+  "3497d7c2e47eabb7": "telemetry analytics diagnostics crash feedback activity privacy",
+  "4460301e6f611bc1": "Embedded Tailscale",
+  "7b3642ad102035b1": "Waiting for Tailscale authorization or connection.",
+  "9a92b2fd49e2ab9c": "Tailscale recovery",
+  "2e0faad0ea1b1ef3": "Reopen authorization or restart the connection with the existing device identity.",
+  "b7937a413d869756": "No Tailscale authorization is ready. Try reconnecting.",
+  "89859bf109d5fff2": "Could not open the Tailscale authorization page.",
+  "8ef0fbf2e2d865b2": "Open authorization",
+  "ca9a770401bf3853": "Launch at Windows sign-in",
+  "234520668ca98d44": "5-hour quota",
+  "5047a3dcde5a9f93": "Weekly quota",
+  "484a933461a7088c": "Reset due",
+  "75d6c7fb75c5354a": ["Resets at ", ["time"]],
+  "c777dcec7fc957e8": [["tokens"], " tokens"]
 }

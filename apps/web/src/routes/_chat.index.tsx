@@ -1,3 +1,11 @@
+import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
+import {
+  buildSidebarProjectSnapshots,
+  resolveSidebarProjectScope,
+} from "../sidebarProjectGrouping";
+import { useUiStateStore } from "../uiStateStore";
+import { useClientSettings } from "../hooks/useSettings";
+import { resolveScopedNewThreadProjectRef } from "../components/Sidebar.logic";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { deadlineAfter } from "@t3tools/client-runtime/clock";
@@ -81,17 +89,41 @@ function IndexDraftLanding() {
       connected.includes(project.environmentId) ||
       (starting && project.environmentId === primary?.environmentId),
   );
-  const mostRecentProject =
-    waitingForPrimary && !timedOut ? null : (availableProject ?? recentProjects[0] ?? null);
+  const scopeKeys = useUiStateStore((state) => state.sidebarProjectScopeKeys);
+  const groupingSettings = useClientSettings(selectProjectGroupingSettings);
+  const groups = buildSidebarProjectSnapshots({
+    projects,
+    groupScratchProjects: true,
+    settings: groupingSettings,
+    primaryEnvironmentId: primary?.environmentId ?? null,
+    resolveEnvironmentLabel: () => null,
+  });
+  const scope = resolveSidebarProjectScope({ groups, keys: scopeKeys, settings: groupingSettings });
+  const selectedProjectRef = resolveScopedNewThreadProjectRef({
+    shiftKey: false,
+    scopedProjectGroups: scope.projectGroups,
+    viewed: null,
+  });
+  const selectedProject = selectedProjectRef
+    ? projects.find(
+        (project) =>
+          project.environmentId === selectedProjectRef.environmentId &&
+          project.id === selectedProjectRef.projectId,
+      )
+    : null;
+  const landingProject =
+    waitingForPrimary && !timedOut
+      ? null
+      : (selectedProject ?? availableProject ?? recentProjects[0] ?? null);
   const attempt = startState.retryRequest;
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts a draft thread in the most recent project and navigates to it while still on the index
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts a draft thread in the selected or most recent project and navigates to it while still on the index
   useEffect(() => {
     // Starting a draft after the user has left would replace the page they picked.
-    if (mostRecentProject === null || startedAttemptRef.current === attempt || !isStillOnIndex()) {
+    if (landingProject === null || startedAttemptRef.current === attempt || !isStillOnIndex()) {
       return;
     }
-    const projectRef = scopeProjectRef(mostRecentProject.environmentId, mostRecentProject.id);
+    const projectRef = scopeProjectRef(landingProject.environmentId, landingProject.id);
     if (readProject(projectRef) === null) {
       return;
     }
@@ -105,9 +137,9 @@ function IndexDraftLanding() {
       .catch(() => {
         setStartState((state) => ({ ...state, failed: true }));
       });
-  }, [attempt, handleNewThread, mostRecentProject]);
+  }, [attempt, handleNewThread, landingProject]);
 
-  if (mostRecentProject !== null) {
+  if (landingProject !== null) {
     return startState.failed ? (
       <DraftStartError
         onRetry={() => {

@@ -2292,6 +2292,65 @@ describe("EnvironmentThreads", () => {
       }),
   );
 
+  it.effect("recovers a replay that never finishes with a fresh snapshot", () =>
+    Effect.gen(function* () {
+      const fresh = { ...BASE_PROJECTION, thread: { ...BASE_PROJECTION.thread, title: "Fresh" } };
+      const nextMessage: OrchestrationV2ThreadStreamItem = {
+        kind: "event",
+        sequence: CACHED_SNAPSHOT_SEQUENCE + 3,
+        event: {
+          id: EventId.make("event-after-reconnect"),
+          type: "message.updated",
+          threadId: THREAD_ID,
+          occurredAt: v2Now,
+          payload: {
+            id: MessageId.make("message-after-reconnect"),
+            threadId: THREAD_ID,
+            runId: null,
+            nodeId: null,
+            role: "assistant",
+            text: "New message after reconnect",
+            streaming: false,
+            attachments: [],
+            createdBy: "agent",
+            creationSource: "provider",
+            createdAt: v2Now,
+            updatedAt: v2Now,
+          },
+        },
+      };
+      const harness = yield* makeHarness({
+        cached: BASE_PROJECTION,
+        streamFor: (subscription) =>
+          subscription === 1
+            ? Stream.concat(
+                Stream.make(titleUpdated("Partial", CACHED_SNAPSHOT_SEQUENCE + 1)),
+                Stream.never,
+              )
+            : Stream.concat(
+                Stream.make(
+                  snapshot(fresh, CACHED_SNAPSHOT_SEQUENCE + 2),
+                  synchronized(),
+                  nextMessage,
+                ),
+                Stream.never,
+              ),
+      });
+      yield* awaitSubscriptionCount(harness, 1);
+      yield* TestClock.adjust("12 seconds");
+      yield* awaitSubscriptionCount(harness, 2);
+      expect(yield* Ref.get(harness.lastSubscribeAfterSequence)).toBeUndefined();
+      yield* awaitThreadState(
+        harness.observed,
+        (state) =>
+          state.status === "live" &&
+          Option.getOrNull(state.data)?.messages.some(
+            (message) => message.text === "New message after reconnect",
+          ) === true,
+      );
+    }),
+  );
+
   it.effect("publishes a 20-event catch-up as one state change at its marker", () =>
     Effect.gen(function* () {
       // Replayed events can predate a backward host clock correction, so only live ones

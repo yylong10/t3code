@@ -10,6 +10,7 @@ import { Menu } from "./ui/Menu";
 export function MediaActionsMenu(props: {
   readonly media: ReturnType<typeof useMediaActions>;
   readonly inModal?: boolean;
+  readonly accessibilityLabel?: string | undefined;
   readonly openOnLongPress?: boolean;
   readonly children?: ReactElement<PressableProps> | ReactElement;
   readonly style?: StyleProp<ViewStyle>;
@@ -37,7 +38,7 @@ export function MediaActionsMenu(props: {
         <View
           accessible
           accessibilityRole="button"
-          accessibilityLabel={gt`Media actions`}
+          accessibilityLabel={props.accessibilityLabel ?? gt`Media actions`}
           className="min-h-[44px] min-w-[44px] items-center justify-center rounded-md bg-black/60 android:min-h-[48px] android:min-w-[48px]"
         >
           <SymbolView name="ellipsis" size={20} tintColor="#ffffff" type="monochrome" />

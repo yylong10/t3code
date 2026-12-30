@@ -51,6 +51,10 @@ describe("new thread commands", () => {
     using openPicker = vi.spyOn(commandPalette, "openCommandPalette").mockImplementation(() => {});
     using startLocal = vi.spyOn(threadActions, "startNewThreadFromContext").mockResolvedValue(true);
     using register = vi.spyOn(dispatcher, "registerCommands").mockReturnValue(() => {});
+    const handleNewThread = vi.fn(async () => {});
+    using _handler = vi
+      .spyOn(newThread, "createNewThreadHandler")
+      .mockReturnValue(handleNewThread as never);
     const router = { state: { matches: [] } } as unknown as AnyRouter;
     using stack = new DisposableStack();
     stack.defer(installChatRouteCommands(router));
@@ -66,48 +70,57 @@ describe("new thread commands", () => {
     if (scenario.picker) {
       expect(openPicker).toHaveBeenCalledWith({ open: "new-thread-in" });
       expect(startLocal).not.toHaveBeenCalled();
+    } else if (scenario.command === "chat.new" && scenario.count === 1) {
+      expect(openPicker).not.toHaveBeenCalled();
+      expect(startLocal).not.toHaveBeenCalled();
+      expect(handleNewThread).toHaveBeenCalledWith({ environmentId: "local", projectId: "active" });
     } else {
       expect(openPicker).not.toHaveBeenCalled();
       expect(startLocal).toHaveBeenCalledOnce();
       expect(startLocal.mock.calls[0]![0].defaultProjectRef).toEqual({
         environmentId: "local",
-        projectId: scenario.count === 1 ? "active" : "idle",
+        projectId: "idle",
       });
     }
   });
 
-  it("starts in the project the sidebar is filtered to without opening the picker", () => {
-    using _settings = vi
-      .spyOn(settings, "getClientSettings")
-      .mockReturnValue(DEFAULT_CLIENT_SETTINGS);
-    using _projects = vi
-      .spyOn(entities, "readProjects")
-      .mockReturnValue([project("active"), project("idle")]);
-    using openPicker = vi.spyOn(commandPalette, "openCommandPalette").mockImplementation(() => {});
-    const handleNewThread = vi.fn(async () => {});
-    using _handler = vi
-      .spyOn(newThread, "createNewThreadHandler")
-      .mockReturnValue(handleNewThread as never);
-    using register = vi.spyOn(dispatcher, "registerCommands").mockReturnValue(() => {});
-    const router = { state: { matches: [] } } as unknown as AnyRouter;
-    using stack = new DisposableStack();
-    stack.defer(installChatRouteCommands(router));
-    const idleKey = buildSidebarProjectSnapshots({
-      projects: [project("idle")],
-      groupScratchProjects: true,
-      settings: selectProjectGroupingSettings(DEFAULT_CLIENT_SETTINGS),
-      primaryEnvironmentId: null,
-      resolveEnvironmentLabel: () => null,
-    })[0]!.projectKey;
-    useUiStateStore.setState({ sidebarProjectScopeKeys: [idleKey] });
-    stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
+  it.each([false, true])(
+    "starts in the filtered project in either sidebar layout (compact=%s)",
+    (boringSidebarEnabled) => {
+      using _settings = vi
+        .spyOn(settings, "getClientSettings")
+        .mockReturnValue({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled });
+      using _projects = vi
+        .spyOn(entities, "readProjects")
+        .mockReturnValue([project("active"), project("idle")]);
+      using openPicker = vi
+        .spyOn(commandPalette, "openCommandPalette")
+        .mockImplementation(() => {});
+      const handleNewThread = vi.fn(async () => {});
+      using _handler = vi
+        .spyOn(newThread, "createNewThreadHandler")
+        .mockReturnValue(handleNewThread as never);
+      using register = vi.spyOn(dispatcher, "registerCommands").mockReturnValue(() => {});
+      const router = { state: { matches: [] } } as unknown as AnyRouter;
+      using stack = new DisposableStack();
+      stack.defer(installChatRouteCommands(router));
+      const idleKey = buildSidebarProjectSnapshots({
+        projects: [project("idle")],
+        groupScratchProjects: true,
+        settings: selectProjectGroupingSettings(DEFAULT_CLIENT_SETTINGS),
+        primaryEnvironmentId: null,
+        resolveEnvironmentLabel: () => null,
+      })[0]!.projectKey;
+      useUiStateStore.setState({ sidebarProjectScopeKeys: [idleKey] });
+      stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
 
-    register.mock.calls[0]![0]["chat.new"]!({
-      preventDefault: vi.fn(),
-      stopPropagation: vi.fn(),
-    } as unknown as KeyboardEvent);
+      register.mock.calls[0]![0]["chat.new"]!({
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      } as unknown as KeyboardEvent);
 
-    expect(openPicker).not.toHaveBeenCalled();
-    expect(handleNewThread).toHaveBeenCalledWith({ environmentId: "local", projectId: "idle" });
-  });
+      expect(openPicker).not.toHaveBeenCalled();
+      expect(handleNewThread).toHaveBeenCalledWith({ environmentId: "local", projectId: "idle" });
+    },
+  );
 });

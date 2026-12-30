@@ -1,5 +1,7 @@
 # Product usage data and diagnostics
 
+> This fork blocks optional analytics, relay traces, activity publishing, feedback and crash uploads in source. The settings below describe upstream behavior and cannot override the fork policy. See [fork privacy policy](./privacy-fork.md).
+
 T3 Code sends lightweight product usage events and relay connection traces to keep the app reliable and fast. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
 ## Product usage events

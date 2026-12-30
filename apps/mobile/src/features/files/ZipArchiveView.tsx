@@ -1,3 +1,4 @@
+import { withAttachmentDownloadRoute } from "../../lib/attachmentDownload";
 import { filePreviewResponseSize, readFilePreviewSize } from "@t3tools/client-runtime/file-preview";
 import { FilePasswordPrompt } from "./FilePasswordPrompt";
 import { errorDisplayMessage, Marked } from "@t3tools/client-runtime/errors";
@@ -24,7 +25,7 @@ import { File } from "expo-file-system";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Keyboard, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Keyboard, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 
 import { PierreEntryIcon } from "../../components/PierreEntryIcon";
 import { AppBar } from "../../components/ui/AppBar";
@@ -229,32 +230,34 @@ function useZipArchive(input: {
         return openArchive(await file.arrayBuffer(), abort.signal);
       }
       downloadUrl = (await refresh()) ?? uri;
-      const response = await fetch(downloadUrl, { signal: abort.signal });
-      const headerSize = filePreviewResponseSize(response);
-      if (response.status === 413 || (headerSize ?? 0) > limit) {
-        void response.body?.cancel().catch(() => undefined);
-        throw new ZipFailureError({
-          failure: {
-            ...TOO_LARGE,
-            canLoadAnyway: limit !== Infinity,
-            ...(headerSize === undefined ? {} : { sizeBytes: headerSize }),
-          },
-        });
-      }
-      if (!response.ok || !response.body) throw new ZipFailureError({ failure: NETWORK });
-      const bytes = await readArchiveBody(response.body, limit, (receivedBytes) =>
-        setState({
-          status: "loading",
-          receivedBytes,
-          timeLeft: zipDownloadTimeLeft({
+      return withAttachmentDownloadRoute(downloadUrl, async (downloadUri) => {
+        const response = await fetch(downloadUri, { signal: abort.signal });
+        const headerSize = filePreviewResponseSize(response);
+        if (response.status === 413 || (headerSize ?? 0) > limit) {
+          void response.body?.cancel().catch(() => undefined);
+          throw new ZipFailureError({
+            failure: {
+              ...TOO_LARGE,
+              canLoadAnyway: limit !== Infinity,
+              ...(headerSize === undefined ? {} : { sizeBytes: headerSize }),
+            },
+          });
+        }
+        if (!response.ok || !response.body) throw new ZipFailureError({ failure: NETWORK });
+        const bytes = await readArchiveBody(response.body, limit, (receivedBytes) =>
+          setState({
+            status: "loading",
             receivedBytes,
-            totalBytes: sizeBytes,
-            elapsedMs: Date.now() - startedAt,
+            timeLeft: zipDownloadTimeLeft({
+              receivedBytes,
+              totalBytes: sizeBytes,
+              elapsedMs: Date.now() - startedAt,
+            }),
           }),
-        }),
-      );
-      abort.signal.throwIfAborted();
-      return openArchive(bytes, abort.signal);
+        );
+        abort.signal.throwIfAborted();
+        return openArchive(bytes, abort.signal);
+      });
     })()
       .then((result) => {
         if (!abort.signal.aborted) setState(result);
@@ -377,20 +380,57 @@ function ZipArchiveHeader(props: {
       onBack={() => {
         if (navigation.canGoBack()) navigation.goBack();
       }}
-      actions={[
-        { accessibilityLabel: gt`Save ZIP`, icon: "square.and.arrow.up", onPress: props.onSave },
-        ...(props.onRemove
+      menus={
+        Platform.OS === "android"
           ? [
               {
-                accessibilityLabel: gt`Remove from draft`,
-                icon: "trash" as const,
-                onPress: props.onRemove,
-                destructive: true,
-                overflowOnly: true,
+                title: gt`File actions`,
+                icon: "ellipsis",
+                items: [
+                  {
+                    id: "save",
+                    title: gt`Save or share`,
+                    icon: "square.and.arrow.up",
+                    onPress: props.onSave,
+                  },
+                  ...(props.onRemove
+                    ? [
+                        {
+                          id: "remove",
+                          title: gt`Remove from draft`,
+                          icon: "trash" as const,
+                          onPress: props.onRemove,
+                          destructive: true,
+                        },
+                      ]
+                    : []),
+                ],
               },
             ]
-          : []),
-      ]}
+          : undefined
+      }
+      actions={
+        Platform.OS === "android"
+          ? undefined
+          : [
+              {
+                accessibilityLabel: gt`Save ZIP`,
+                icon: "square.and.arrow.up",
+                onPress: props.onSave,
+              },
+              ...(props.onRemove
+                ? [
+                    {
+                      accessibilityLabel: gt`Remove from draft`,
+                      icon: "trash" as const,
+                      onPress: props.onRemove,
+                      destructive: true,
+                      overflowOnly: true,
+                    },
+                  ]
+                : []),
+            ]
+      }
     />
   );
 }

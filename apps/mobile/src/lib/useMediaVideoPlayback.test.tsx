@@ -277,3 +277,10 @@ it("pauses on screen blur and app inactivity without resuming on return", async 
   }
   expect(player.replaceAsync).toHaveBeenCalledTimes(1);
 });
+
+// The React DOM harness has no Android native transport.
+vi.mock("../native/embeddedTailnetRoute", () => ({
+  selectedEmbeddedRouteHost: () => null,
+  embeddedRouteFor: () => undefined,
+  fetchThroughEmbeddedRoute: (...args: Parameters<typeof fetch>) => fetch(...args),
+}));

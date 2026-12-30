@@ -1,3 +1,8 @@
+import { vi } from "vite-plus/test";
+
+// Exercise upstream transport behavior separately from the fork policy regressions.
+vi.mock("@t3tools/shared/privacy", () => ({ optionalDataCollectionAllowed: true }));
+
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeOS from "node:os";
 

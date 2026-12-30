@@ -74,6 +74,26 @@ describe("composerSubmissionIntentForKey", () => {
     ).toBe(expected);
   });
 
+  it.each([
+    [true, false, "queue"],
+    [false, false, "foreground"],
+    [false, true, "foreground"],
+  ] as const)(
+    "keeps Windows Ctrl+Enter in place (running=%s, draft=%s)",
+    (isRunning, isDraftThread, expected) => {
+      expect(
+        composerSubmissionIntentForKey({
+          ...input,
+          platform: "Win32",
+          isRunning,
+          isDraftThread,
+          prompt: "follow-up",
+          event: { ...enter, ctrlKey: true },
+        }),
+      ).toBe(expected);
+    },
+  );
+
   it.each([["mod-enter", "one line"]] as const)(
     "starts a new thread in the foreground on Mod+Enter with %s",
     (sendShortcut, prompt) => {

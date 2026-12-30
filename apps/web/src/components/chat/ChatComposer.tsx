@@ -2886,7 +2886,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           running: phase === "running" || phase === "connecting",
           alternateModifier: intent === "alternate",
           canSteer,
-          activeTurnDefault: followUpBehavior,
+          activeTurnDefault: intent === "queue" ? "queue" : followUpBehavior,
         }),
         intent,
       );

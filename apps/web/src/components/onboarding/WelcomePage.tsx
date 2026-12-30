@@ -1,3 +1,5 @@
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
+import { privacyDescription } from "@t3tools/shared/privacyCopy";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import type {
@@ -424,7 +426,9 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
   const telemetryOff = managedTelemetryOffMessage(useManagedPolicy(environmentId), messages);
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {telemetryOff === undefined ? (
+      {!optionalDataCollectionAllowed ? (
+        messages(privacyDescription)
+      ) : telemetryOff === undefined ? (
         <T>
           T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
           <a
@@ -1378,14 +1382,16 @@ function AgentRow({
     ? (provider.compatibilityAdvisory?.message ?? null)
     : null;
   const detail =
-    compact || state === "ready" || state === "checking"
-      ? null
-      : state === "attention"
-        ? (provider.unavailableReason ??
-          brokenMessage ??
-          provider.message ??
-          getProviderSummary(provider, messages).headline)
-        : (brokenMessage ?? getProviderSummary(provider, messages).headline);
+    compact || state === "checking" ? null : state === "ready" ? (
+      <ReadyMark />
+    ) : state === "attention" ? (
+      (provider.unavailableReason ??
+      brokenMessage ??
+      provider.message ??
+      getProviderSummary(provider, messages).headline)
+    ) : (
+      (brokenMessage ?? getProviderSummary(provider, messages).headline)
+    );
   return (
     <AgentRowLayout
       provider={provider}
@@ -1393,7 +1399,9 @@ function AgentRow({
       detail={detail}
       trailing={
         state === "ready" ? (
-          <ReadyMark />
+          compact ? (
+            <ReadyMark />
+          ) : null
         ) : state === "checking" ? (
           <span className="text-xs text-muted-foreground">
             <T>Checking…</T>

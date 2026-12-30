@@ -409,3 +409,11 @@ it("opens a repeated message image from the tapped copy, inside the message gall
     await act(async () => root.unmount());
   }
 });
+
+vi.mock("../../native/embeddedTailnetRoute", () => ({
+  embeddedRouteFor: () => undefined,
+  selectedEmbeddedRouteHost: () => null,
+}));
+vi.mock("../../lib/attachmentDownload", () => ({
+  downloadAttachmentForPreview: vi.fn(),
+}));

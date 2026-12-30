@@ -1081,6 +1081,35 @@ describe("shouldCreateNewThreadInCurrentProject", () => {
 });
 
 describe("resolveScopedNewThreadProjectRef", () => {
+  it("does not force a project for all, multiple scopes, or an explicit current-project command", () => {
+    const ref = { environmentId: "local", projectId: "scratch" };
+    const scope = { environmentId: "local", id: "scratch", memberProjectRefs: [ref] };
+    expect(
+      resolveScopedNewThreadProjectRef({ shiftKey: false, scopedProjectGroups: [], viewed: null }),
+    ).toBeNull();
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: false,
+        scopedProjectGroups: [scope, scope],
+        viewed: null,
+      }),
+    ).toBeNull();
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: true,
+        scopedProjectGroups: [scope],
+        viewed: null,
+      }),
+    ).toBeNull();
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: false,
+        scopedProjectGroups: [scope],
+        viewed: null,
+      }),
+    ).toBe(ref);
+  });
+
   const local = { environmentId: "env-local", projectId: "api" };
   const remote = { environmentId: "env-remote", projectId: "api-remote" };
   const api = { environmentId: "env-local", id: "api", memberProjectRefs: [local, remote] };
@@ -1101,6 +1130,33 @@ describe("resolveScopedNewThreadProjectRef", () => {
         viewed: null,
       }),
     ).toBe(local);
+  });
+
+  it("uses the only available project instead of an unrelated current context", () => {
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: false,
+        scopedProjectGroups: [],
+        projectGroups: [api],
+        viewed: viewedWeb,
+      }),
+    ).toBe(local);
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: true,
+        scopedProjectGroups: [],
+        projectGroups: [api],
+        viewed: viewedWeb,
+      }),
+    ).toBeNull();
+    expect(
+      resolveScopedNewThreadProjectRef({
+        shiftKey: false,
+        scopedProjectGroups: [],
+        projectGroups: [api, api],
+        viewed: viewedWeb,
+      }),
+    ).toBeNull();
   });
 
   it("keeps the viewed thread's environment when that thread is in the scoped project", () => {

@@ -1,7 +1,8 @@
 import { useGT } from "gt-react-native";
 import { useId, useState } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, Platform, Pressable, View } from "react-native";
 
+import { useEmbeddedAttachmentImage } from "../../lib/embeddedAttachmentImage";
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import { FilePreviewLoading } from "./FilePreviewFeedback";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -21,7 +22,7 @@ function ResolvedWorkspaceFileImagePreview(props: {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [preview, setPreview] = useState<FilePreviewSource | null>(null);
   const sourceIdentifier = useId();
-  const mediaActions = useMediaActions(props.actionsSource);
+  const mediaActions = useMediaActions(Platform.OS === "android" ? undefined : props.actionsSource);
   const imageSource = { uri: props.uri, cache: "force-cache" as const };
 
   return (
@@ -78,14 +79,23 @@ export function WorkspaceFileImagePreview(props: {
   readonly actionsSource?: MediaActionsSource;
 }) {
   const gt = useGT();
-  if (props.uri === null) {
+  const { uri, failed } = useEmbeddedAttachmentImage(
+    props.uri,
+    props.accessibilityLabel,
+    "application/octet-stream",
+  );
+  if (failed)
+    return (
+      <EmptyState title={gt`Image unavailable`} detail={gt`The image could not be rendered.`} />
+    );
+  if (uri === null) {
     return <FilePreviewLoading message={gt`Preparing image preview...`} background="card" />;
   }
 
   return (
     <ResolvedWorkspaceFileImagePreview
       accessibilityLabel={props.accessibilityLabel}
-      uri={props.uri}
+      uri={uri}
       actionsSource={props.actionsSource}
     />
   );

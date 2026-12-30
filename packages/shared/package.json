@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./privacy": "./src/privacy.ts",
+    "./privacyCopy": "./src/privacyCopy.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",

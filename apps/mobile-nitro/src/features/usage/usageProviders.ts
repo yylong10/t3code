@@ -28,5 +28,6 @@ export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
   opencode: "OpenCode",
   antigravity: "Antigravity",
   pi: "Pi",
+  dsh: "DeepSeek (DSH)",
   muse: "Muse Code",
 };

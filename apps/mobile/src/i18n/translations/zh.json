@@ -10094,8 +10094,6 @@
   "59e0c9a6a91c48b9": ["关闭 ", ["title"]],
   "1d4678e717f592ad": "无法加载此视频。",
   "e401d770c551b514": "关闭视频",
-  "186ef432c5937f1f": "保存或分享视频",
-  "ac097d282bf06fab": "正在打开分享面板...",
   "694bf6d358938305": "正在加载视频...",
   "4b79928cebde1360": "请重新连接到此环境后再次打开视频。",
   "a1a79b14515e8dba": "无法加载此视频。请检查连接后重试。",
@@ -12469,15 +12467,39 @@
   "78b96e6088c4cb45": "从分组中移除",
   "e94e473de6830d10": "分组",
   "a65290b28738cfdc": "无法更新分组",
-  "fd27cb192580730f": [["count", "plural", { "other": [["count"], " 个会话无法更新"] }]],
+  "fd27cb192580730f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个会话无法更新"]
+      }
+    ]
+  ],
   "c2cb29128044e0d2": "新建分组",
   "2cec26b48868bb17": "创建",
   "24f4b84c739c460f": ["要取消分组「", ["name"], "」吗？"],
   "3399ff8d8652ca56": "会话会留在当前列表中。",
   "9f93cd2411723c4a": "长按会话，选择“更多”→“添加到分组”。已分组的会话请选择“更多”→“分组”。分叉和智能体发起的会话会自动加入分组。子智能体保持独立。",
   "3842b7c563d94e76": "长按会话，打开“更多”，如有“整理”子菜单，请将其打开。选择“添加到分组”或“移到分组”。分叉和智能体发起的会话会自动加入分组。子智能体保持独立。",
-  "47cd1f3aafc890ef": [["count", "plural", { "other": [["shown"], " 个会话"] }]],
-  "079c938b15263152": [["count", "plural", { "other": [["shown"], "个包含拉取请求的线程"] }]],
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["shown"], " 个会话"]
+      }
+    ]
+  ],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["shown"], "个包含拉取请求的线程"]
+      }
+    ]
+  ],
   "3e9a8eef15d24479": "显示分组中的会话。",
   "5de57696f3ecc2e5": "隐藏分组中的会话。",
   "1055bdbfa8f7525f": "同一分组的会话会列在一起，也可跨项目和机器。",
@@ -13025,5 +13047,36 @@
   "86542df2932ed704": "滑到底会触发第一个按钮。点按“稍后处理”可选择时间。",
   "a244ed9424fae977": "重置滑动操作",
   "2e7e31ce49484ffa": ["打开会话。向左滑动可显示以下操作：", ["actions"], "。"],
-  "21b356f469c39669": "未读"
+  "21b356f469c39669": "未读",
+  "80caabdafdf02c40": "隐私保护",
+  "2c03ac452ff3f6e4": "已关闭 · 本分支锁定",
+  "aa176e8e8fbc66d2": "本分支禁止可选数据上传，已保存的设置和环境变量无法重新开启。以下状态适用于本分支构建；远端服务器需单独核验。",
+  "8f44ac8c6276e3ab": "产品使用统计",
+  "5079df0ef3936434": "禁止上传使用事件及安装、账户和设备标识。",
+  "e34019c1fcff5be7": "连接诊断上传",
+  "bcb09dab9d211ee4": "禁止上传中继连接追踪及诊断信息。",
+  "0f74b10e41c6a65a": "Agent 活动分享",
+  "f7b1bc60d68f8219": "禁止向中继发布项目与会话标题、模型及活动状态。",
+  "efd03f26d3eda662": "Agent 反馈上传",
+  "51267b80f385aa1b": "禁止上传反馈报告及附带的对话片段。",
+  "52a5a53d141c3b2f": "手机崩溃报告上传",
+  "ed0bea93389c903f": "已移除手机崩溃上报 SDK，本地错误日志仍可查看。",
+  "b1650873a884a884": "Embedded Tailscale connection failed",
+  "2ecc2a03a970aa21": "Could not open file",
+  "87d832286f4e1d8f": "Could not open Tailscale authorization. Try again.",
+  "1a23fd68e08ad108": "Could not start the embedded Tailscale connection.",
+  "ffb04f4c9522ed6f": "Could not stop the embedded Tailscale connection.",
+  "bcbaa2213e726a0e": "Check Tailscale authorization",
+  "1ce3bbdf4a97da9b": "Use embedded Tailscale",
+  "c112fbc4b9d761d1": "Disconnect embedded Tailscale",
+  "c7c3fc8bbe8c4f8c": "T3 account and T3 Connect",
+  "7f36e2b06f55b772": "Gitee · ",
+  "4328b2d6411816e2": "Could not load earlier activity. Try again.",
+  "09781528c877a0e8": "用量概览",
+  "234520668ca98d44": "5 小时额度",
+  "5047a3dcde5a9f93": "周额度",
+  "484a933461a7088c": "Reset due",
+  "047cc365a97b7e3d": ["in ", ["amount"], " d"],
+  "808c448762b6b6f8": ["in ", ["amount"], " h"],
+  "425c4fa34a4899a6": ["in ", ["amount"], " min"]
 }

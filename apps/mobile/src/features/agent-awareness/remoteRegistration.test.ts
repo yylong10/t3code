@@ -855,3 +855,9 @@ describe("makeRelayDeviceRegistrationRequest", () => {
     );
   });
 });
+
+// exercises upstream behavior with the official services enabled only in this test module
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

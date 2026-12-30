@@ -1,3 +1,5 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- accesses Windows launcher and helper files at the native boundary
+import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 
 import { parsePersistedServerObservabilitySettings } from "@t3tools/shared/serverSettings";
@@ -540,6 +542,10 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
     const environment = yield* DesktopEnvironment.DesktopEnvironment;
     const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
     const backendExposure = yield* serverExposure.backendConfig;
+    const embeddedTailnetHelper =
+      environment.platform === "win32" && environment.isPackaged
+        ? environment.path.join(environment.resourcesPath, "t3-tailnet-host.exe")
+        : undefined;
 
     const bootstrap = {
       mode: "desktop" as const,
@@ -579,6 +585,9 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
         ...backendChildEnvPatch(),
         ELECTRON_RUN_AS_NODE: "1",
         T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
+        ...(embeddedTailnetHelper && NodeFS.existsSync(embeddedTailnetHelper)
+          ? { T3CODE_EMBEDDED_TAILSCALE_EXE: embeddedTailnetHelper }
+          : {}),
         T3CODE_CLI_PATH: Option.getOrUndefined(input.cliPath),
         [DESKTOP_HOST_SCOPE_ENV]: input.hostScope,
       },

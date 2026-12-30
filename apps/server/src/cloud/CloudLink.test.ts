@@ -1,3 +1,4 @@
+import { vi } from "vite-plus/test";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's Crypto has no generateKeyPairSync.
 import * as NodeCrypto from "node:crypto";
 import { EnvironmentId } from "@t3tools/contracts";
@@ -5,6 +6,7 @@ import { RELAY_MINT_REQUEST_TYP, signRelayJwt } from "@t3tools/shared/relayJwt";
 import { assert, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -35,6 +37,10 @@ import {
 } from "./config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
+
+const makeSecretDirectory = FileSystem.FileSystem.use((fs) => fs.makeTempDirectoryScoped()).pipe(
+  Effect.provide(NodeServices.layer),
+);
 
 const encode = (value: string) => new TextEncoder().encode(value);
 
@@ -97,9 +103,11 @@ const withService = <A, E>(
       },
       { preconnect: () => {} },
     );
+    const directory = yield* makeSecretDirectory;
     const layerDependencies = Layer.mergeAll(
       ServerSettings.ServerSettingsService.layerTest(),
       Layer.mock(ServerSecretStore.ServerSecretStore)({
+        directory,
         get: (name) =>
           (options.failActivityRead && name === PUBLISH_AGENT_ACTIVITY_SECRET) ||
           (options.failHoldRead && name === HOLD_WEBHOOKS_WHILE_OFFLINE_SECRET)
@@ -266,9 +274,11 @@ it.effect("unlinks on startup and refuses to link when the policy turns Connect 
       [RELAY_URL_SECRET, encode("https://relay.test")],
     ]);
     const appliedConfigs: Array<unknown> = [];
+    const directory = yield* makeSecretDirectory;
     const layerDependencies = Layer.mergeAll(
       ServerSettings.ServerSettingsService.layerTest(),
       Layer.mock(ServerSecretStore.ServerSecretStore)({
+        directory,
         get: (name) => Effect.succeed(Option.fromNullishOr(stored.get(name))),
         set: (name, value) => Effect.sync(() => void stored.set(name, value)),
         remove: (name) => Effect.sync(() => void stored.delete(name)),
@@ -420,3 +430,9 @@ it.effect("keeps a new link retryable when the tunnel config cannot be saved", (
     }),
   ),
 );
+
+// exercises upstream behavior with the official services enabled only in this test module
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

@@ -188,6 +188,25 @@ export function nativeViewerErrorMessage(cause: unknown): string {
     : m(msg("The file could not be opened. Check the connection and try again."));
 }
 
+export async function withAttachmentDownloadRoute<T>(
+  uri: string,
+  operation: (uri: string) => Promise<T>,
+): Promise<T> {
+  if (!uri.startsWith("https://")) return operation(uri);
+  const url = new URL(uri);
+  if (!/^\/api\/assets\/[^/]+\/[^/]+$/.test(url.pathname)) return operation(uri);
+  const { embeddedRouteFor } = await import("../native/embeddedTailnetRoute");
+  const route = embeddedRouteFor(url);
+  if (!route) return operation(uri);
+  url.hash = "";
+  const preview = await (await route).preview(url.href);
+  try {
+    return await operation(preview.url);
+  } finally {
+    await preview.close().catch(() => undefined);
+  }
+}
+
 export async function openAttachmentInViewer(input: {
   readonly uri: string;
   readonly attachment: AttachmentFileMetadata;
@@ -201,7 +220,9 @@ export async function openAttachmentInViewer(input: {
     if (/^(file|content):/.test(input.uri)) {
       await new File(input.uri).copy(cached.file);
     } else {
-      await File.downloadFileAsync(input.uri, cached.file, { signal: input.signal });
+      await withAttachmentDownloadRoute(input.uri, (uri) =>
+        File.downloadFileAsync(uri, cached.file, { signal: input.signal }),
+      );
     }
     if (input.signal.aborted) return;
     const endHandoff = beginForegroundHandoff();
@@ -254,7 +275,9 @@ export async function downloadAttachmentForPreview(input: {
         await cached.file.write(Uint8Array.from(bytes));
       }
     } else {
-      await File.downloadFileAsync(input.url, cached.file, { signal: input.signal });
+      await withAttachmentDownloadRoute(input.url, (uri) =>
+        File.downloadFileAsync(uri, cached.file, { signal: input.signal }),
+      );
     }
     if (input.signal.aborted) {
       cached.preview.dispose();

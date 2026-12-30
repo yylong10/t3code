@@ -40,6 +40,13 @@ import { splitEnvironmentSections } from "./environmentSections";
 import { leaveSettingsPage } from "../settings/settings-navigation";
 import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
 import { m } from "../../i18n/messages";
+import { isEmbeddedTailnetAvailable } from "../../native/embeddedTailnet";
+import {
+  embeddedRouteAuthorizationUrl,
+  selectedEmbeddedRouteHost,
+  startEmbeddedRoute,
+  stopEmbeddedRoute,
+} from "../../native/embeddedTailnetRoute";
 
 type ConnectionsNewRouteParams = {
   readonly mode?: string;
@@ -49,6 +56,10 @@ type ConnectionsNewRouteParams = {
   /** A linked machine this app chose to pair with; its details come from app state, never the link. */
   readonly linked?: string;
 };
+
+function isTailscaleAuthorizationUrl(url: URL): boolean {
+  return url.origin === "https://login.tailscale.com" && !url.username && !url.password;
+}
 
 export function ConnectionsNewRouteScreen({
   route,
@@ -101,6 +112,10 @@ function PairingForm({
   const [hostInput, setHostInput] = useState(linked?.host ?? initialPairing.host);
   const [codeInput, setCodeInput] = useState(initialPairing.code);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [embeddedHost, setEmbeddedHost] = useState(selectedEmbeddedRouteHost);
+  const [embeddedBusy, setEmbeddedBusy] = useState(false);
+  const [embeddedError, setEmbeddedError] = useState<string | null>(null);
+  const tailnetAddress = resolveTailnetHost(hostInput);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // The user's own edit or submit dismisses the dev auto-connect report.
   const [ownAttempt, setOwnAttempt] = useState(false);
@@ -197,6 +212,48 @@ function PairingForm({
         setScannerLocked(false);
       }, 600);
     }
+  };
+
+  const enableEmbeddedRoute = async () => {
+    const host = tailnetAddress ?? embeddedHost;
+    if (!host) return;
+    setEmbeddedBusy(true);
+    setEmbeddedError(null);
+    let stage: "start" | "authorization" = "start";
+    try {
+      await startEmbeddedRoute(host);
+      setEmbeddedHost(host);
+      stage = "authorization";
+      const authorization = await embeddedRouteAuthorizationUrl();
+      if (authorization) {
+        const url = new URL(authorization);
+        if (!isTailscaleAuthorizationUrl(url)) {
+          setEmbeddedError(gt`Could not open Tailscale authorization. Try again.`);
+          setEmbeddedBusy(false);
+          return;
+        }
+        await Linking.openURL(url.href);
+      }
+    } catch {
+      setEmbeddedError(
+        stage === "authorization"
+          ? gt`Could not open Tailscale authorization. Try again.`
+          : gt`Could not start the embedded Tailscale connection.`,
+      );
+    }
+    setEmbeddedBusy(false);
+  };
+
+  const disableEmbeddedRoute = async () => {
+    setEmbeddedBusy(true);
+    setEmbeddedError(null);
+    try {
+      await stopEmbeddedRoute();
+      setEmbeddedHost(null);
+    } catch {
+      setEmbeddedError(gt`Could not stop the embedded Tailscale connection.`);
+    }
+    setEmbeddedBusy(false);
   };
 
   const handleSubmit = async () => {
@@ -325,12 +382,52 @@ function PairingForm({
             </Text>
           </View>
 
+          {isEmbeddedTailnetAvailable() && (tailnetAddress || embeddedHost) ? (
+            <View className="gap-2">
+              {tailnetAddress || embeddedHost ? (
+                <Button
+                  fullWidth
+                  disabled={embeddedBusy || connecting}
+                  label={
+                    embeddedHost && (!tailnetAddress || embeddedHost === tailnetAddress)
+                      ? gt`Check Tailscale authorization`
+                      : gt`Use embedded Tailscale`
+                  }
+                  onPress={() => void enableEmbeddedRoute()}
+                />
+              ) : null}
+              {embeddedHost ? (
+                <Button
+                  fullWidth
+                  disabled={embeddedBusy || connecting}
+                  label={gt`Disconnect embedded Tailscale`}
+                  onPress={() => void disableEmbeddedRoute()}
+                />
+              ) : null}
+              {embeddedError ? <Text accessibilityLiveRegion="polite">{embeddedError}</Text> : null}
+            </View>
+          ) : null}
           {account === "signed-in" ? <T3ConnectSection /> : null}
           {!signInFirst ? signIn : null}
         </View>
       </ScrollView>
     </SettingsScreen>
   );
+}
+
+function resolveTailnetHost(address: string): string | null {
+  try {
+    const url = new URL(address.includes("://") ? address : "https://" + address);
+    if (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      /^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*\.ts\.net$/.test(url.hostname)
+    )
+      return url.hostname;
+  } catch {}
+  return null;
 }
 
 const SCAN_CARD_HEIGHT = 250;

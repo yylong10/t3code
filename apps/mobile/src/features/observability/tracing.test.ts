@@ -1,3 +1,9 @@
+// Exercise upstream transport behavior separately from the fork policy regressions.
+vi.mock("@t3tools/shared/privacy", () => ({
+  officialT3ServicesAllowed: false,
+  optionalDataCollectionAllowed: true,
+}));
+
 import { expect, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";

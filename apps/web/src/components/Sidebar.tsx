@@ -1,3 +1,5 @@
+import { hasActiveVoiceInput } from "../speech/voiceInputSession";
+import { composerTargetKey } from "../composerDraftStore";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m } from "../i18n/messages";
@@ -1168,6 +1170,32 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     clearSelection();
     setPersistedProjectScopeKeys(keys);
     scrollSidebarToTop(sidebarContentRef.current);
+    if (
+      routeTarget?.kind !== "draft" ||
+      routeDraftThread?.group !== undefined ||
+      hasActiveVoiceInput(composerTargetKey(routeTarget.draftId)) ||
+      composerDraftHasUserContent(
+        useComposerDraftStore.getState().getComposerDraft(routeTarget.draftId),
+      )
+    )
+      return;
+    const scope = resolveSidebarProjectScope({
+      groups: projectGroups,
+      keys,
+      settings: projectGroupingSettings,
+      canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
+    });
+    const projectRef = resolveScopedNewThreadProjectRef({
+      shiftKey: false,
+      scopedProjectGroups: scope.projectGroups,
+      viewed: routeDraftThread,
+    });
+    if (
+      projectRef &&
+      (projectRef.environmentId !== routeDraftThread?.environmentId ||
+        projectRef.projectId !== routeDraftThread?.projectId)
+    )
+      void handleNewThread(projectRef);
   });
   // A scope whose project is gone reads as all projects once every snapshot has
   // loaded. The stored keys are left alone, so the scope returns with its project.
@@ -3531,8 +3559,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const handleNewThreadClick = (event?: ReactMouseEvent) => {
     const scopedProjectRef = resolveScopedNewThreadProjectRef({
       shiftKey: event?.shiftKey ?? false,
-      // The folder sidebar's header button always opens the picker.
-      scopedProjectGroups: boringSidebarEnabled ? [] : scopedProjectGroups,
+      scopedProjectGroups,
+      projectGroups: scopeGroups,
       viewed: newThreadContext.activeThread ?? newThreadContext.activeDraftThread,
     });
     if (scopedProjectRef) {

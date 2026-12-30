@@ -275,7 +275,8 @@ import * as OrchestrationHttp from "./orchestration-v2/http.ts";
 import * as ProjectHttp from "./project/http.ts";
 import * as NetService from "@t3tools/shared/Net";
 import * as RelayClient from "@t3tools/shared/relayClient";
-import { manageTailscaleServe } from "@t3tools/tailscale";
+import { manageTailscaleServe, runEmbeddedTailscale } from "@t3tools/tailscale";
+import * as NodePath from "node:path";
 import * as ServerActivation from "./serverActivation.ts";
 
 // Escaped MCP handoff provenance can exceed find-my-way's 100-character segment default.
@@ -1167,6 +1168,40 @@ const layerMakeServer = Layer.unwrap(
               if (typeof address === "string" || !("port" in address)) {
                 return false;
               }
+              const environment = yield* HostProcess.Environment;
+              const executable = environment.T3CODE_EMBEDDED_TAILSCALE_EXE?.trim();
+              if (executable && (yield* HostProcess.Platform) === "win32") {
+                if (
+                  !NodePath.isAbsolute(executable) ||
+                  loopbackUrlHostForAddress(address) !== "127.0.0.1"
+                ) {
+                  yield* Effect.logWarning(
+                    "Embedded Tailscale requires an absolute helper path and IPv4 loopback",
+                  );
+                  return false;
+                }
+
+                const endpoints = yield* DirectEndpoints.DirectEndpoints;
+                yield* runEmbeddedTailscale({
+                  executable,
+                  stateDir: NodePath.join(config.stateDir, "embedded-tailnet"),
+                  localPort: address.port,
+                  onEndpoint: (endpoint) =>
+                    (endpoints.setEmbeddedEndpoint?.(endpoint) ?? Effect.void).pipe(
+                      Effect.andThen(Deferred.succeed(tailscaleServePublished, true)),
+                      Effect.asVoid,
+                    ),
+                }).pipe(
+                  Effect.ensuring(endpoints.setEmbeddedEndpoint?.(undefined) ?? Effect.void),
+                  Effect.catchCause(() => Effect.logWarning("Embedded Tailscale could not start")),
+                  Effect.forkScoped,
+                );
+                return yield* Deferred.await(tailscaleServePublished).pipe(
+                  Effect.timeoutOption("3 seconds"),
+                  Effect.map(Option.getOrElse(() => false)),
+                );
+              }
+
               return yield* manageTailscaleServe({
                 localPort: address.port,
                 servePort: config.tailscaleServePort,

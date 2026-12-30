@@ -81,6 +81,7 @@ import {
 } from "./threadState.ts";
 
 const THREAD_SUBSCRIPTION_RETRY_DELAY = "250 millis";
+const THREAD_CATCH_UP_TIMEOUT = "12 seconds";
 const MAX_TEXT_DELTA_RESYNCS = 2;
 
 function statusWithoutLiveData(
@@ -1487,6 +1488,7 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
   });
   // A stream defect parks the subscription until something resubscribes it.
   const resubscribes = yield* Queue.unbounded<void>();
+  const threadScope = yield* Scope.Scope;
   // A resumed replay that dies (an event this client cannot decode) dies the same
   // way from the same cursor, so later attempts reload the full snapshot until one applies.
   const resuming = yield* Ref.make(false);
@@ -1640,6 +1642,34 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               acceptCompactItemBodies: true as const,
             };
             attempt = input;
+            // A live socket can keep receiving other subscriptions while this thread never
+            // completes its replay. Abandon that attempt and request a fresh snapshot.
+            yield* Effect.sleep(THREAD_CATCH_UP_TIMEOUT).pipe(
+              Effect.andThen(
+                applyLock.withPermits(1)(
+                  Effect.gen(function* () {
+                    if (attempt !== input || !(yield* Ref.get(awaitingCompletion))) return;
+                    const bufferedItems = catchUp.length;
+                    attempt = undefined;
+                    catchUp = [];
+                    yield* Ref.set(forceSnapshot, true);
+                    yield* Ref.set(resuming, false);
+                    yield* setStreamError(THREAD_SYNC_ERROR);
+                    yield* Effect.logWarning(
+                      "Thread catch-up timed out; requesting fresh snapshot.",
+                      {
+                        environmentId,
+                        threadId,
+                        bufferedItems,
+                        resumed: canResume,
+                      },
+                    );
+                    yield* Queue.offer(resubscribes, undefined);
+                  }),
+                ),
+              ),
+              Effect.forkIn(threadScope),
+            );
             return input;
           }),
         );

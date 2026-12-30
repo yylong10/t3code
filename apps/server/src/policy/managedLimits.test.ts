@@ -1,3 +1,4 @@
+import { vi } from "vite-plus/test";
 import type { ManagedPolicyDocument } from "@t3tools/contracts";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
@@ -427,3 +428,9 @@ it.effect(
     }).pipe(Effect.provideService(NetService.NetService, portFree));
   },
 );
+
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Exercise upstream feature behavior with the fork policy enabled only in this test module.
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

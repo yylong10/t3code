@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBarOverlap } from "../../components/ui/useBarInset";
@@ -28,7 +28,7 @@ export function WorkspaceFileVideoPreview(props: {
         thumbnailKey={props.thumbnailKey}
         fitToVideo
         hideMoreActions
-        actionsSource={props.source?.actionsSource}
+        actionsSource={Platform.OS === "android" ? undefined : props.source?.actionsSource}
       />
     </View>
   );

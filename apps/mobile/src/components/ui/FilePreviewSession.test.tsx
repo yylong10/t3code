@@ -290,5 +290,11 @@ it("loads a workspace PDF when retried after reconnecting through a new address"
     (button) => button.textContent === "Try again",
   )!;
   await act(async () => retry.click());
-  expect(preview.container.textContent).toBe("Project manual");
+  expect(preview.container.querySelector("p")?.textContent).toBe("Project manual");
+  expect(preview.container.querySelector('[data-action="share"]')).not.toBeNull();
 });
+
+vi.mock("../../native/embeddedTailnetRoute", () => ({
+  embeddedRouteFor: () => undefined,
+  selectedEmbeddedRouteHost: () => null,
+}));

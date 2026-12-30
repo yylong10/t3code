@@ -1,3 +1,4 @@
+import { UsageQuickSummary } from "../usage/UsageQuickSummary";
 import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 
@@ -597,7 +598,11 @@ export function HomeScreen(props: HomeScreenProps) {
     actions: props.bulkActions,
     onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
   });
-  const homeListItems = insertThreadListShelfSpacer(threadListV2Items);
+  const showAndroidUsage = Platform.OS === "android" && !hasSearchQuery;
+  // Resizing the Android usage card should not re-anchor the working shelf to the bottom.
+  const homeListItems = showAndroidUsage
+    ? threadListV2Items
+    : insertThreadListShelfSpacer(threadListV2Items);
   const hasAnyThreads =
     props.threads.some((thread) => thread.archivedAt === null) ||
     props.pendingTasks.length > 0 ||
@@ -956,7 +961,8 @@ export function HomeScreen(props: HomeScreenProps) {
     );
   }
 
-  const listHeader = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
+  const listHeader =
+    Platform.OS === "ios" || showAndroidUsage ? undefined : <HomeTopContentSpacer />;
 
   const v2ListHeader = (
     <>
@@ -1049,6 +1055,14 @@ export function HomeScreen(props: HomeScreenProps) {
   return (
     <View className={containerClassName}>
       <ScreenContent surface="screen">
+        {showAndroidUsage ? (
+          <>
+            <HomeTopContentSpacer />
+            <View className="px-4 pb-2">
+              <UsageQuickSummary collapsed />
+            </View>
+          </>
+        ) : null}
         <View
           ref={bindContainer}
           className={cn("flex-1", Platform.OS !== "android" && contentBackground)}
@@ -1056,7 +1070,7 @@ export function HomeScreen(props: HomeScreenProps) {
           <SwipeableScrollGateProvider enabled={swipeEnabled} activation={swipeRowActivation}>
             <GestureDetector gesture={homeScrollGesture}>
               <AnimatedLegendList
-                itemLayoutAnimation={THREAD_LIST_ROW_LAYOUT}
+                itemLayoutAnimation={showAndroidUsage ? undefined : THREAD_LIST_ROW_LAYOUT}
                 ref={listRef}
                 onLayout={shelfAnchor.sync}
                 onLoad={() => {

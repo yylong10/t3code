@@ -1,9 +1,10 @@
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 // Start off until the saved preference loads, mirroring apps/mobile/src/features/observability/diagnosticsSetting.ts.
 let sending = false;
 let changedSinceLoad = false;
 
 export function connectionTracesEnabled(): boolean {
-  return sending;
+  return optionalDataCollectionAllowed && sending;
 }
 
 export function applyLoadedConnectionTraces(enabled: boolean): void {

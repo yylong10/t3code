@@ -13,6 +13,7 @@ export function cachedVideoThumbnail(key: string): VideoThumbnail | null {
 async function extractFrame(uri: string) {
   const { createVideoPlayer } = await import("expo-video");
   const player = createVideoPlayer(null);
+  let closeRoute: (() => Promise<void>) | undefined;
   let disposed = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let attachedSubscription: { remove(): void } | undefined;
@@ -30,7 +31,18 @@ async function extractFrame(uri: string) {
       });
     });
     const frame = (async () => {
-      await player.replaceAsync({ uri, contentType: "progressive" });
+      const url = new URL(uri);
+      const route =
+        url.protocol === "https:"
+          ? (await import("../native/embeddedTailnetRoute")).embeddedRouteFor(url)
+          : undefined;
+      const preview = route ? await (await route).preview(uri) : undefined;
+      if (disposed) {
+        await preview?.close().catch(() => undefined);
+        return null;
+      }
+      closeRoute = preview?.close;
+      await player.replaceAsync({ uri: preview?.url ?? uri, contentType: "progressive" });
       await attached;
       if (disposed) return null;
       const [thumbnail] = await player.generateThumbnailsAsync([0], {
@@ -45,6 +57,7 @@ async function extractFrame(uri: string) {
     clearTimeout(timeout);
     attachedSubscription?.remove();
     player.release();
+    await closeRoute?.().catch(() => undefined);
   }
 }
 

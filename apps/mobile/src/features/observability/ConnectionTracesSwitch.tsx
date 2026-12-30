@@ -1,3 +1,4 @@
+import { optionalDataCollectionAllowed } from "@t3tools/shared/privacy";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react-native";
@@ -10,7 +11,8 @@ import { setConnectionTracesEnabled } from "./diagnosticsSetting";
 import { resolveTracingConfig } from "./tracing";
 
 /** False in builds without relay tracing configured, where there is nothing to turn off. */
-export const connectionTracesAvailable = resolveTracingConfig() !== null;
+export const connectionTracesAvailable =
+  optionalDataCollectionAllowed && resolveTracingConfig() !== null;
 
 // Shared by every switch, so a save that finishes after a newer change cannot turn sending back on.
 let latestChange = 0;

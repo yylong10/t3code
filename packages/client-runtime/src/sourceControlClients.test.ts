@@ -12,6 +12,11 @@ const parse = (url: string) => {
 const kindOf = (url: string) => sourceControlClients.parseChangeRequestUrl(url)?.definition.kind;
 
 describe("sourceControlClients.parseChangeRequestUrl", () => {
+  it("recognizes Gitee pull requests through the shared client registry", () => {
+    const url = "https://gitee.com/team/repo/pulls/42";
+    expect(kindOf(url)).toBe("gitee");
+    expect(parse(url)).toEqual({ host: "gitee.com", repository: "team/repo", number: 42 });
+  });
   it("reads a GitHub pull request, lower-casing the repository", () => {
     expect(parse("https://github.com/T3Tools/T3Code/pull/123")).toEqual({
       host: "github.com",

@@ -177,8 +177,8 @@ class T3ComposerEditorView(context: Context, appContext: AppContext) : ExpoView(
         ),
       )
     }
-    editor.submitListener = { alternate ->
-      onComposerSubmit(mapOf("alternate" to alternate))
+    editor.submitListener = { alternate, queue ->
+      onComposerSubmit(mapOf("alternate" to alternate, "queue" to queue))
     }
     editor.setOnFocusChangeListener { _, hasFocus ->
       if (hasFocus) {
@@ -651,7 +651,7 @@ internal class SelectionAwareEditText(
   var pasteImagesListener: ((List<String>) -> Unit)? = null
   var pasteContextListener: ((Map<String, String>) -> Unit)? = null
   var pasteTextListener: ((String, Int, Int) -> Unit)? = null
-  var submitListener: ((Boolean) -> Unit)? = null
+  var submitListener: ((Boolean, Boolean) -> Unit)? = null
   var submitEnabled = false
   var returnSends = true
   var textPasteThresholdBytes = 0
@@ -777,7 +777,7 @@ internal class SelectionAwareEditText(
     val alternate = returnSubmission(keyCode, event)
     if (alternate != null) {
       // A held Return repeats; send once and swallow the repeats instead of typing newlines.
-      if (event.repeatCount == 0) submitListener?.invoke(alternate)
+      if (event.repeatCount == 0) submitListener?.invoke(alternate, event.hasModifiers(KeyEvent.META_CTRL_ON))
       return true
     }
     val handled = when (keyCode) {

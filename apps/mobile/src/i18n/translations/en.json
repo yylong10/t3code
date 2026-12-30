@@ -10856,8 +10856,6 @@
   "59e0c9a6a91c48b9": ["Close ", ["title"]],
   "1d4678e717f592ad": "Could not load this video.",
   "e401d770c551b514": "Close video",
-  "186ef432c5937f1f": "Save or share video",
-  "ac097d282bf06fab": "Opening share sheet...",
   "694bf6d358938305": "Loading video...",
   "4b79928cebde1360": "Reconnect to this environment and open the video again.",
   "a1a79b14515e8dba": "Could not load this video. Check the connection and try again.",
@@ -13375,7 +13373,14 @@
   "9f93cd2411723c4a": "Long-press a thread. Choose More → Add to group, or More → Group if already grouped. Forks and agent-started threads join automatically. Subagents stay separate.",
   "3842b7c563d94e76": "Long-press a thread. Under More (then Organize if shown), choose Add to group or Move to group. Forks and agent-started threads join automatically. Subagents stay separate.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "079c938b15263152": [
     [
@@ -13962,5 +13967,36 @@
   "86542df2932ed704": "A full swipe runs the first button. Snooze opens a time picker.",
   "a244ed9424fae977": "Reset swipe actions",
   "2e7e31ce49484ffa": ["Opens the thread. Swipe left for ", ["actions"], "."],
-  "21b356f469c39669": "Unread"
+  "21b356f469c39669": "Unread",
+  "80caabdafdf02c40": "Privacy protection",
+  "2c03ac452ff3f6e4": "Off · locked by this fork",
+  "aa176e8e8fbc66d2": "Optional uploads are blocked in this fork. Saved settings and environment variables cannot enable them. These statuses apply to builds from this fork; verify remote servers separately.",
+  "8f44ac8c6276e3ab": "Product usage analytics",
+  "5079df0ef3936434": "Blocks usage events and installation, account and device identifiers.",
+  "e34019c1fcff5be7": "Connection diagnostics uploads",
+  "bcb09dab9d211ee4": "Blocks relay connection traces and diagnostic uploads.",
+  "0f74b10e41c6a65a": "Agent activity sharing",
+  "f7b1bc60d68f8219": "Blocks relay publishing of project and conversation titles, model and activity status.",
+  "efd03f26d3eda662": "Agent feedback uploads",
+  "51267b80f385aa1b": "Blocks feedback reports and attached conversation excerpts.",
+  "52a5a53d141c3b2f": "Mobile crash report uploads",
+  "ed0bea93389c903f": "The mobile crash reporting SDK is removed. Local error logs remain available.",
+  "b1650873a884a884": "Embedded Tailscale connection failed",
+  "2ecc2a03a970aa21": "Could not open file",
+  "87d832286f4e1d8f": "Could not open Tailscale authorization. Try again.",
+  "1a23fd68e08ad108": "Could not start the embedded Tailscale connection.",
+  "ffb04f4c9522ed6f": "Could not stop the embedded Tailscale connection.",
+  "bcbaa2213e726a0e": "Check Tailscale authorization",
+  "1ce3bbdf4a97da9b": "Use embedded Tailscale",
+  "c112fbc4b9d761d1": "Disconnect embedded Tailscale",
+  "c7c3fc8bbe8c4f8c": "T3 account and T3 Connect",
+  "7f36e2b06f55b772": "Gitee · ",
+  "4328b2d6411816e2": "Could not load earlier activity. Try again.",
+  "09781528c877a0e8": "Usage overview",
+  "234520668ca98d44": "5-hour quota",
+  "5047a3dcde5a9f93": "Weekly quota",
+  "484a933461a7088c": "Reset due",
+  "047cc365a97b7e3d": ["in ", ["amount"], " d"],
+  "808c448762b6b6f8": ["in ", ["amount"], " h"],
+  "425c4fa34a4899a6": ["in ", ["amount"], " min"]
 }

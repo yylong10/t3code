@@ -165,7 +165,15 @@ describe("DesktopClerk", () => {
       Effect.runSync(
         Effect.scoped(
           Layer.build(
-            layerDesktopClerk(isDevelopment, events, platform, DesktopPreReadyFileSystem.layer),
+            layerDesktopClerk(
+              isDevelopment,
+              events,
+              platform,
+              DesktopPreReadyFileSystem.layer,
+              undefined,
+              undefined,
+              "/test/clerk-state",
+            ),
           ),
         ),
       );
@@ -177,9 +185,7 @@ describe("DesktopClerk", () => {
         "on:open-url",
         "createClerkBridge",
       ]);
-      assert.deepEqual(storageMock.mock.calls, [
-        [{ path: NodePath.join(NodePath.resolve(clerkStateDir), "clerk") }],
-      ]);
+      assert.deepEqual(storageMock.mock.calls, [[{ path: "/test/clerk-state/clerk" }]]);
       assert.strictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
     },
   );
@@ -593,3 +599,8 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
     );
   }),
 );
+
+vi.mock("@t3tools/shared/privacy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@t3tools/shared/privacy")>()),
+  officialT3ServicesAllowed: true,
+}));

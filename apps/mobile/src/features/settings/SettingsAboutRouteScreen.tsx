@@ -1,3 +1,4 @@
+import { PrivacyProtectionSettings } from "../observability/PrivacyProtectionSettings";
 import { T, useGT } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -35,6 +36,7 @@ export function SettingsAboutRouteScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
         <AppSettingsSection />
+        <PrivacyProtectionSettings />
       </ScrollView>
     </SettingsScreen>
   );

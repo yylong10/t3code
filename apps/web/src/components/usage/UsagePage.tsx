@@ -757,6 +757,10 @@ function UsageOverview({
             const totals = merged.providers.find((entry) => entry.provider === provider);
             const share = metric === "cost" ? (totals?.costShare ?? 0) : (totals?.tokenShare ?? 0);
             const providerSessions = totals?.sessions ?? 0;
+            const dshUnpriced =
+              provider === "dsh" &&
+              (totals?.costUsd ?? 0) === 0 &&
+              merged.models.some((model) => model.provider === "dsh" && isModelCostUnknown(model));
             const formatted = formatCount(providerSessions, locale);
             const sessionLabel = gt`${plural(
               { count: providerSessions },
@@ -795,11 +799,17 @@ function UsageOverview({
                       figureClass(providerLoading),
                     )}
                   >
-                    {awaitingData
-                      ? "-"
-                      : metric === "cost"
-                        ? formatUsd(totals?.costUsd ?? 0, locale)
-                        : formatTokens(totals?.totalTokens ?? 0, locale)}
+                    {awaitingData ? (
+                      "-"
+                    ) : metric === "cost" ? (
+                      dshUnpriced ? (
+                        <T>Unpriced</T>
+                      ) : (
+                        formatUsd(totals?.costUsd ?? 0, locale)
+                      )
+                    ) : (
+                      formatTokens(totals?.totalTokens ?? 0, locale)
+                    )}
                   </dd>
                 </dl>
                 <p
@@ -809,15 +819,17 @@ function UsageOverview({
                     awaitingData && "invisible",
                   )}
                 >
-                  {metric === "cost"
-                    ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost · ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
-                        { n: Math.round(totals?.totalTokens ?? 0) },
-                        {
-                          one: "token",
-                          other: "tokens",
-                        },
-                      )}`
-                    : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens · ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
+                  {dshUnpriced
+                    ? gt`${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} tokens`
+                    : metric === "cost"
+                      ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost · ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
+                          { n: Math.round(totals?.totalTokens ?? 0) },
+                          {
+                            one: "token",
+                            other: "tokens",
+                          },
+                        )}`
+                      : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens · ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
                 </p>
               </div>
             );
@@ -1086,7 +1098,10 @@ function UsageOverview({
                             figureClass(loadingProviders.has(provider)),
                           )}
                         >
-                          {formatUsd(period.byProvider.get(provider)?.costUsd ?? 0, locale)}
+                          {provider === "dsh" &&
+                          (period.byProvider.get(provider)?.costUsd ?? 0) === 0
+                            ? "-"
+                            : formatUsd(period.byProvider.get(provider)?.costUsd ?? 0, locale)}
                         </td>
                       ))}
                       <td
